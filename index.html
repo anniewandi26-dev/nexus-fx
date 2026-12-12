@@ -219,6 +219,14 @@
           <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="stat_speed">极速直达银行卡</div>
         </div>
       </div>
+
+      <div class="mt-3 rounded-2xl p-3.5 bg-amber-400/10 border border-amber-300/30 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-sm font-bold text-amber-200" data-i18n="splash_loan_title">换汇备用金贷款</div>
+          <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="splash_loan_sub">最高余额 USD 20,000 · 进主页即可试算</div>
+        </div>
+        <div class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-300 text-[#070B14] text-xs font-extrabold">20k</div>
+      </div>
     </div>
 
     <div class="pb-4">
@@ -1384,6 +1392,8 @@
       stat_speed: '极速直达银行卡',
       splash_cta: '立即领取优惠并开始换汇',
       splash_note: '银行级 256 位加密传输 · 仅支持个人同名及直系亲属合规换汇',
+      splash_loan_title: '换汇备用金贷款',
+      splash_loan_sub: '最高余额 USD 20,000 · 进主页即可试算',
       header_live: '实时汇率已连接',
       header_loan: '贷款',
       header_promo: '3笔0费',
@@ -1611,6 +1621,8 @@
       stat_speed: 'Fast Arrival',
       splash_cta: 'Claim Offer & Start Exchange',
       splash_note: '256-Bit Encrypted · Personal & Family Remittance Only',
+      splash_loan_title: 'FX bridge loan',
+      splash_loan_sub: 'Max balance USD 20,000 · open the app to calculate',
       header_live: 'Live Mid-Market Rates',
       header_loan: 'Loan',
       header_promo: '3 Free Fees',
@@ -1898,7 +1910,7 @@
     const statusTitle = document.getElementById('loading-status-title');
     const statusSub = document.getElementById('loading-status-sub');
     const circumference = 2 * Math.PI * 52;
-    const duration = 6000;
+    const duration = 1800;
     const startTime = performance.now();
 
     function updateFrame(now) {
