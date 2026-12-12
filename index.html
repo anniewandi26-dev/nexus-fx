@@ -415,11 +415,6 @@
         </div>
       </div>
 
-      <div>
-        <div class="text-xs text-slate-400 mb-2" data-i18n="recent_title">常用收款人</div>
-        <div id="recent-recipients" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
-      </div>
-
       <div class="rounded-2xl bg-[#0F172A] border border-white/10 overflow-hidden">
         <button type="button" onclick="toggleComparePanel()" class="w-full px-4 py-3 flex items-center justify-between cursor-pointer">
           <div class="text-left">
@@ -446,22 +441,33 @@
         </div>
       </div>
 
-      <div class="rounded-2xl bg-[#0F172A] border border-white/10 overflow-hidden">
-        <button type="button" onclick="toggleChartPanel()" class="w-full px-4 py-3 flex items-center justify-between cursor-pointer">
-          <div class="text-left">
+      <div class="rounded-2xl bg-[#0F172A] border border-white/10 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
             <div class="text-sm font-semibold" data-i18n="chart_title">近 7 日汇率走势</div>
-            <div class="text-[11px] text-slate-400 mt-0.5"><span data-i18n="chart_now">当前</span> <span id="chart-last" class="font-mono-num text-[#9FE870]"></span></div>
+            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="chart_slide_hint">点箭头或拖动查看每天汇率</div>
           </div>
-          <i id="chart-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500"></i>
-        </button>
-        <div id="chart-panel" class="hidden px-4 pb-4 border-t border-white/5 pt-3">
-          <div id="rate-chart"></div>
-          <p class="text-[11px] text-slate-400 mt-2" data-i18n="chart_caption">当前处于近 7 天高位区间，适合立即兑换</p>
-          <button type="button" id="rate-alert-btn" onclick="toggleRateAlert()" class="mt-3 w-full py-2.5 rounded-xl border border-white/10 text-xs font-semibold text-slate-300 flex items-center justify-center gap-2 cursor-pointer">
+          <button type="button" id="rate-alert-btn" onclick="toggleRateAlert()" class="px-2.5 py-1.5 rounded-lg border border-white/10 text-[11px] text-slate-300 flex items-center gap-1 cursor-pointer">
             <i data-lucide="bell" class="w-3.5 h-3.5"></i>
-            <span data-i18n="rate_alert">设置汇率提醒</span>
+            <span data-i18n="rate_alert">提醒</span>
           </button>
         </div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <button type="button" onclick="moveChartDay(-1)" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center cursor-pointer" aria-label="prev day">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-[#9FE870]"></i>
+          </button>
+          <div class="text-center min-w-0">
+            <div id="chart-selected-date" class="text-xs text-slate-400">12/11</div>
+            <div id="chart-selected-rate" class="font-mono-num text-xl font-extrabold text-[#9FE870]">0.9200</div>
+            <div id="chart-selected-pair" class="text-[11px] text-slate-500 mt-0.5">1 USD = EUR</div>
+          </div>
+          <button type="button" onclick="moveChartDay(1)" class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center cursor-pointer" aria-label="next day">
+            <i data-lucide="chevron-right" class="w-4 h-4 text-[#9FE870]"></i>
+          </button>
+        </div>
+        <div id="rate-chart" class="touch-pan-y"></div>
+        <input id="chart-slider" type="range" min="0" max="6" value="6" oninput="setChartDay(Number(this.value))" class="w-full mt-3 accent-[#9FE870]" />
+        <p id="chart-caption" class="text-[11px] text-slate-400 mt-2" data-i18n="chart_caption">当前处于近 7 天高位区间，适合立即兑换</p>
       </div>
 
       <button type="button" onclick="goToStep(2)" class="w-full py-4 rounded-2xl bg-[#9FE870] text-[#070B14] font-extrabold cursor-pointer">
@@ -810,6 +816,7 @@
         <h3 class="font-bold text-sm" data-i18n="modal_title">选择国家或货币（美金/欧元/英镑置顶）</h3>
         <button type="button" onclick="closeCurrencyModal()" class="w-8 h-8 rounded-full bg-white/5 cursor-pointer" aria-label="close">×</button>
       </div>
+      <p id="currency-count" class="text-[11px] text-slate-500 mb-2">160+ 国家/地区</p>
       <input id="currency-search-input" oninput="filterCurrencies()" class="field" data-i18n-placeholder="modal_search" placeholder="搜索货币、国家或代码" />
     </div>
     <div id="currency-list-container" class="overflow-y-auto p-3 space-y-2 no-scrollbar"></div>
@@ -831,37 +838,412 @@
 </div>
 
 <script>
-  const CURRENCIES = [
-    { code: 'USD', name: '美元', nameEn: 'US Dollar', country: '美国 / 全球通用', countryEn: 'United States / Global', flag: '🇺🇸', rateFromUSD: 1.0000, tier: 'top', keywords: 'usa united states america 美元 美金' },
-    { code: 'EUR', name: '欧元', nameEn: 'Euro', country: '欧元区（德/法/意/西/荷等20国）', countryEn: 'Euro area', flag: '🇪🇺', rateFromUSD: 0.9200, tier: 'top', keywords: 'euro europe germany france italy spain netherlands 欧元 德国 法国 意大利 西班牙 荷兰' },
-    { code: 'GBP', name: '英镑', nameEn: 'British Pound', country: '英国', countryEn: 'United Kingdom', flag: '🇬🇧', rateFromUSD: 0.7850, tier: 'top', keywords: 'uk united kingdom britain london 英镑 英国' },
-    { code: 'MYR', name: '马来西亚林吉特', nameEn: 'Malaysian Ringgit', country: '马来西亚', countryEn: 'Malaysia', flag: '🇲🇾', rateFromUSD: 4.4200, tier: 'popular', keywords: 'malaysia ringgit 马币 林吉特 马来西亚' },
-    { code: 'SGD', name: '新加坡元', nameEn: 'Singapore Dollar', country: '新加坡', countryEn: 'Singapore', flag: '🇸🇬', rateFromUSD: 1.3400, tier: 'popular', keywords: 'singapore 新币 新加坡' },
-    { code: 'CNY', name: '人民币', nameEn: 'Chinese Yuan', country: '中国大陆', countryEn: 'Mainland China', flag: '🇨🇳', rateFromUSD: 7.2400, tier: 'popular', keywords: 'china rmb 人民币 中国' },
-    { code: 'JPY', name: '日元', nameEn: 'Japanese Yen', country: '日本', countryEn: 'Japan', flag: '🇯🇵', rateFromUSD: 153.50, tier: 'popular', keywords: 'japan yen 日元 日本' },
-    { code: 'AUD', name: '澳大利亚元', nameEn: 'Australian Dollar', country: '澳大利亚', countryEn: 'Australia', flag: '🇦🇺', rateFromUSD: 1.5300, tier: 'popular', keywords: 'australia 澳元 澳大利亚 澳洲' },
-    { code: 'HKD', name: '港元', nameEn: 'Hong Kong Dollar', country: '中国香港', countryEn: 'Hong Kong', flag: '🇭🇰', rateFromUSD: 7.7800, tier: 'popular', keywords: 'hong kong 港币 香港' },
-    { code: 'CAD', name: '加拿大元', nameEn: 'Canadian Dollar', country: '加拿大', countryEn: 'Canada', flag: '🇨🇦', rateFromUSD: 1.3900, tier: 'popular', keywords: 'canada 加拿大 加元' },
-    { code: 'CHF', name: '瑞士法郎', nameEn: 'Swiss Franc', country: '瑞士', countryEn: 'Switzerland', flag: '🇨🇭', rateFromUSD: 0.8820, tier: 'all', keywords: 'switzerland 瑞士' },
-    { code: 'NZD', name: '新西兰元', nameEn: 'New Zealand Dollar', country: '新西兰', countryEn: 'New Zealand', flag: '🇳🇿', rateFromUSD: 1.6800, tier: 'all', keywords: 'new zealand 新西兰' },
-    { code: 'KRW', name: '韩元', nameEn: 'Korean Won', country: '韩国', countryEn: 'South Korea', flag: '🇰🇷', rateFromUSD: 1395.0, tier: 'all', keywords: 'korea 韩国 韩元' },
-    { code: 'TWD', name: '新台币', nameEn: 'New Taiwan Dollar', country: '中国台湾', countryEn: 'Taiwan', flag: '🇹🇼', rateFromUSD: 32.450, tier: 'all', keywords: 'taiwan 台湾 台币' },
-    { code: 'THB', name: '泰铢', nameEn: 'Thai Baht', country: '泰国', countryEn: 'Thailand', flag: '🇹🇭', rateFromUSD: 34.600, tier: 'all', keywords: 'thailand 泰国 泰铢' },
-    { code: 'IDR', name: '印尼盾', nameEn: 'Indonesian Rupiah', country: '印度尼西亚', countryEn: 'Indonesia', flag: '🇮🇩', rateFromUSD: 15850, tier: 'all', keywords: 'indonesia 印尼' },
-    { code: 'PHP', name: '菲律宾比索', nameEn: 'Philippine Peso', country: '菲律宾', countryEn: 'Philippines', flag: '🇵🇭', rateFromUSD: 58.600, tier: 'all', keywords: 'philippines 菲律宾' },
-    { code: 'VND', name: '越南盾', nameEn: 'Vietnamese Dong', country: '越南', countryEn: 'Vietnam', flag: '🇻🇳', rateFromUSD: 25400, tier: 'all', keywords: 'vietnam 越南' },
-    { code: 'INR', name: '印度卢比', nameEn: 'Indian Rupee', country: '印度', countryEn: 'India', flag: '🇮🇳', rateFromUSD: 84.400, tier: 'all', keywords: 'india 印度' },
-    { code: 'AED', name: '阿联酋迪拉姆', nameEn: 'UAE Dirham', country: '阿联酋（迪拜）', countryEn: 'United Arab Emirates', flag: '🇦🇪', rateFromUSD: 3.6725, tier: 'all', keywords: 'uae dubai 迪拜 阿联酋' },
-    { code: 'SAR', name: '沙特里亚尔', nameEn: 'Saudi Riyal', country: '沙特阿拉伯', countryEn: 'Saudi Arabia', flag: '🇸🇦', rateFromUSD: 3.7500, tier: 'all', keywords: 'saudi 沙特' },
-    { code: 'SEK', name: '瑞典克朗', nameEn: 'Swedish Krona', country: '瑞典', countryEn: 'Sweden', flag: '🇸🇪', rateFromUSD: 10.850, tier: 'all', keywords: 'sweden 瑞典' },
-    { code: 'NOK', name: '挪威克朗', nameEn: 'Norwegian Krone', country: '挪威', countryEn: 'Norway', flag: '🇳🇴', rateFromUSD: 11.020, tier: 'all', keywords: 'norway 挪威' },
-    { code: 'DKK', name: '丹麦克朗', nameEn: 'Danish Krone', country: '丹麦', countryEn: 'Denmark', flag: '🇩🇰', rateFromUSD: 6.8600, tier: 'all', keywords: 'denmark 丹麦' },
-    { code: 'PLN', name: '波兰兹罗提', nameEn: 'Polish Zloty', country: '波兰', countryEn: 'Poland', flag: '🇵🇱', rateFromUSD: 4.0600, tier: 'all', keywords: 'poland 波兰' },
-    { code: 'TRY', name: '土耳其里拉', nameEn: 'Turkish Lira', country: '土耳其', countryEn: 'Turkey', flag: '🇹🇷', rateFromUSD: 34.450, tier: 'all', keywords: 'turkey 土耳其' },
-    { code: 'BRL', name: '巴西雷亚尔', nameEn: 'Brazilian Real', country: '巴西', countryEn: 'Brazil', flag: '🇧🇷', rateFromUSD: 5.7800, tier: 'all', keywords: 'brazil 巴西' },
-    { code: 'MXN', name: '墨西哥比索', nameEn: 'Mexican Peso', country: '墨西哥', countryEn: 'Mexico', flag: '🇲🇽', rateFromUSD: 20.150, tier: 'all', keywords: 'mexico 墨西哥' },
-    { code: 'ZAR', name: '南非兰特', nameEn: 'South African Rand', country: '南非', countryEn: 'South Africa', flag: '🇿🇦', rateFromUSD: 18.100, tier: 'all', keywords: 'south africa 南非' }
+  const FX_META = {
+    USD: { name: '美元', nameEn: 'US Dollar', rate: 1 },
+    EUR: { name: '欧元', nameEn: 'Euro', rate: 0.92 },
+    GBP: { name: '英镑', nameEn: 'British Pound', rate: 0.785 },
+    MYR: { name: '马来西亚林吉特', nameEn: 'Malaysian Ringgit', rate: 4.42 },
+    SGD: { name: '新加坡元', nameEn: 'Singapore Dollar', rate: 1.34 },
+    CNY: { name: '人民币', nameEn: 'Chinese Yuan', rate: 7.24 },
+    JPY: { name: '日元', nameEn: 'Japanese Yen', rate: 153.5 },
+    AUD: { name: '澳大利亚元', nameEn: 'Australian Dollar', rate: 1.53 },
+    HKD: { name: '港元', nameEn: 'Hong Kong Dollar', rate: 7.78 },
+    CAD: { name: '加拿大元', nameEn: 'Canadian Dollar', rate: 1.39 },
+    CHF: { name: '瑞士法郎', nameEn: 'Swiss Franc', rate: 0.882 },
+    NZD: { name: '新西兰元', nameEn: 'New Zealand Dollar', rate: 1.68 },
+    KRW: { name: '韩元', nameEn: 'Korean Won', rate: 1395 },
+    TWD: { name: '新台币', nameEn: 'New Taiwan Dollar', rate: 32.45 },
+    THB: { name: '泰铢', nameEn: 'Thai Baht', rate: 34.6 },
+    IDR: { name: '印尼盾', nameEn: 'Indonesian Rupiah', rate: 15850 },
+    PHP: { name: '菲律宾比索', nameEn: 'Philippine Peso', rate: 58.6 },
+    VND: { name: '越南盾', nameEn: 'Vietnamese Dong', rate: 25400 },
+    INR: { name: '印度卢比', nameEn: 'Indian Rupee', rate: 84.4 },
+    AED: { name: '阿联酋迪拉姆', nameEn: 'UAE Dirham', rate: 3.6725 },
+    SAR: { name: '沙特里亚尔', nameEn: 'Saudi Riyal', rate: 3.75 },
+    SEK: { name: '瑞典克朗', nameEn: 'Swedish Krona', rate: 10.85 },
+    NOK: { name: '挪威克朗', nameEn: 'Norwegian Krone', rate: 11.02 },
+    DKK: { name: '丹麦克朗', nameEn: 'Danish Krone', rate: 6.86 },
+    PLN: { name: '波兰兹罗提', nameEn: 'Polish Zloty', rate: 4.06 },
+    TRY: { name: '土耳其里拉', nameEn: 'Turkish Lira', rate: 34.45 },
+    BRL: { name: '巴西雷亚尔', nameEn: 'Brazilian Real', rate: 5.78 },
+    MXN: { name: '墨西哥比索', nameEn: 'Mexican Peso', rate: 20.15 },
+    ZAR: { name: '南非兰特', nameEn: 'South African Rand', rate: 18.1 },
+    QAR: { name: '卡塔尔里亚尔', nameEn: 'Qatari Riyal', rate: 3.64 },
+    KWD: { name: '科威特第纳尔', nameEn: 'Kuwaiti Dinar', rate: 0.307 },
+    BHD: { name: '巴林第纳尔', nameEn: 'Bahraini Dinar', rate: 0.376 },
+    OMR: { name: '阿曼里亚尔', nameEn: 'Omani Rial', rate: 0.385 },
+    JOD: { name: '约旦第纳尔', nameEn: 'Jordanian Dinar', rate: 0.709 },
+    ILS: { name: '以色列新谢克尔', nameEn: 'Israeli Shekel', rate: 3.65 },
+    EGP: { name: '埃及镑', nameEn: 'Egyptian Pound', rate: 50.8 },
+    NGN: { name: '尼日利亚奈拉', nameEn: 'Nigerian Naira', rate: 1550 },
+    GHS: { name: '加纳塞地', nameEn: 'Ghanaian Cedi', rate: 15.5 },
+    KES: { name: '肯尼亚先令', nameEn: 'Kenyan Shilling', rate: 129 },
+    UGX: { name: '乌干达先令', nameEn: 'Ugandan Shilling', rate: 3700 },
+    TZS: { name: '坦桑尼亚先令', nameEn: 'Tanzanian Shilling', rate: 2650 },
+    MAD: { name: '摩洛哥迪拉姆', nameEn: 'Moroccan Dirham', rate: 9.95 },
+    TND: { name: '突尼斯第纳尔', nameEn: 'Tunisian Dinar', rate: 3.12 },
+    XOF: { name: '西非法郎', nameEn: 'West African CFA', rate: 605 },
+    XAF: { name: '中非法郎', nameEn: 'Central African CFA', rate: 605 },
+    PKR: { name: '巴基斯坦卢比', nameEn: 'Pakistani Rupee', rate: 278 },
+    BDT: { name: '孟加拉塔卡', nameEn: 'Bangladeshi Taka', rate: 121 },
+    LKR: { name: '斯里兰卡卢比', nameEn: 'Sri Lankan Rupee', rate: 295 },
+    NPR: { name: '尼泊尔卢比', nameEn: 'Nepalese Rupee', rate: 135 },
+    MMK: { name: '缅甸元', nameEn: 'Myanmar Kyat', rate: 2100 },
+    KHR: { name: '柬埔寨瑞尔', nameEn: 'Cambodian Riel', rate: 4100 },
+    LAK: { name: '老挝基普', nameEn: 'Lao Kip', rate: 21500 },
+    BND: { name: '文莱元', nameEn: 'Brunei Dollar', rate: 1.34 },
+    MOP: { name: '澳门元', nameEn: 'Macanese Pataca', rate: 8.01 },
+    FJD: { name: '斐济元', nameEn: 'Fijian Dollar', rate: 2.25 },
+    PGK: { name: '巴布亚新几内亚基那', nameEn: 'Papua New Guinean Kina', rate: 3.95 },
+    WST: { name: '萨摩亚塔拉', nameEn: 'Samoan Tala', rate: 2.75 },
+    TOP: { name: '汤加潘加', nameEn: 'Tongan Paʻanga', rate: 2.35 },
+    CLP: { name: '智利比索', nameEn: 'Chilean Peso', rate: 945 },
+    COP: { name: '哥伦比亚比索', nameEn: 'Colombian Peso', rate: 4250 },
+    PEN: { name: '秘鲁索尔', nameEn: 'Peruvian Sol', rate: 3.75 },
+    ARS: { name: '阿根廷比索', nameEn: 'Argentine Peso', rate: 980 },
+    UYU: { name: '乌拉圭比索', nameEn: 'Uruguayan Peso', rate: 41.5 },
+    BOB: { name: '玻利维亚诺', nameEn: 'Bolivian Boliviano', rate: 6.91 },
+    PYG: { name: '巴拉圭瓜拉尼', nameEn: 'Paraguayan Guarani', rate: 7800 },
+    CRC: { name: '哥斯达黎加科朗', nameEn: 'Costa Rican Colon', rate: 515 },
+    GTQ: { name: '危地马拉格查尔', nameEn: 'Guatemalan Quetzal', rate: 7.75 },
+    HNL: { name: '洪都拉斯伦皮拉', nameEn: 'Honduran Lempira', rate: 24.8 },
+    NIO: { name: '尼加拉瓜科多巴', nameEn: 'Nicaraguan Cordoba', rate: 36.7 },
+    PAB: { name: '巴拿马巴波亚', nameEn: 'Panamanian Balboa', rate: 1 },
+    DOP: { name: '多米尼加比索', nameEn: 'Dominican Peso', rate: 60.5 },
+    JMD: { name: '牙买加元', nameEn: 'Jamaican Dollar', rate: 156 },
+    TTD: { name: '特立尼达元', nameEn: 'Trinidad Dollar', rate: 6.78 },
+    BBD: { name: '巴巴多斯元', nameEn: 'Barbados Dollar', rate: 2 },
+    BSD: { name: '巴哈马元', nameEn: 'Bahamian Dollar', rate: 1 },
+    CZK: { name: '捷克克朗', nameEn: 'Czech Koruna', rate: 23.2 },
+    HUF: { name: '匈牙利福林', nameEn: 'Hungarian Forint', rate: 365 },
+    RON: { name: '罗马尼亚列伊', nameEn: 'Romanian Leu', rate: 4.6 },
+    BGN: { name: '保加利亚列弗', nameEn: 'Bulgarian Lev', rate: 1.8 },
+    RSD: { name: '塞尔维亚第纳尔', nameEn: 'Serbian Dinar', rate: 108 },
+    UAH: { name: '乌克兰格里夫纳', nameEn: 'Ukrainian Hryvnia', rate: 41.5 },
+    GEL: { name: '格鲁吉亚拉里', nameEn: 'Georgian Lari', rate: 2.72 },
+    AMD: { name: '亚美尼亚德拉姆', nameEn: 'Armenian Dram', rate: 395 },
+    AZN: { name: '阿塞拜疆马纳特', nameEn: 'Azerbaijani Manat', rate: 1.7 },
+    KZT: { name: '哈萨克斯坦坚戈', nameEn: 'Kazakhstani Tenge', rate: 495 },
+    UZS: { name: '乌兹别克斯坦苏姆', nameEn: 'Uzbekistani Som', rate: 12800 },
+    ISK: { name: '冰岛克朗', nameEn: 'Icelandic Krona', rate: 138 },
+    RUB: { name: '俄罗斯卢布', nameEn: 'Russian Ruble', rate: 92 },
+    BYN: { name: '白俄罗斯卢布', nameEn: 'Belarusian Ruble', rate: 3.27 },
+    MDL: { name: '摩尔多瓦列伊', nameEn: 'Moldovan Leu', rate: 17.8 },
+    ALL: { name: '阿尔巴尼亚列克', nameEn: 'Albanian Lek', rate: 92 },
+    MKD: { name: '北马其顿第纳尔', nameEn: 'Macedonian Denar', rate: 56.5 },
+    BAM: { name: '波黑可兑换马克', nameEn: 'Bosnia Mark', rate: 1.8 },
+    LBP: { name: '黎巴嫩镑', nameEn: 'Lebanese Pound', rate: 89500 },
+    IQD: { name: '伊拉克第纳尔', nameEn: 'Iraqi Dinar', rate: 1310 },
+    IRR: { name: '伊朗里亚尔', nameEn: 'Iranian Rial', rate: 42000 },
+    AFN: { name: '阿富汗尼', nameEn: 'Afghan Afghani', rate: 71 },
+    MVR: { name: '马尔代夫拉菲亚', nameEn: 'Maldivian Rufiyaa', rate: 15.4 },
+    MUR: { name: '毛里求斯卢比', nameEn: 'Mauritian Rupee', rate: 46.5 },
+    SCR: { name: '塞舌尔卢比', nameEn: 'Seychellois Rupee', rate: 14.2 },
+    ETB: { name: '埃塞俄比亚比尔', nameEn: 'Ethiopian Birr', rate: 125 },
+    RWF: { name: '卢旺达法郎', nameEn: 'Rwandan Franc', rate: 1350 },
+    MZN: { name: '莫桑比克梅蒂卡尔', nameEn: 'Mozambican Metical', rate: 64 },
+    AOA: { name: '安哥拉宽扎', nameEn: 'Angolan Kwanza', rate: 875 },
+    ZMW: { name: '赞比亚克瓦查', nameEn: 'Zambian Kwacha', rate: 27.5 },
+    BWP: { name: '博茨瓦纳普拉', nameEn: 'Botswana Pula', rate: 13.6 },
+    NAD: { name: '纳米比亚元', nameEn: 'Namibian Dollar', rate: 18.1 }
+  };
+
+  const DEST_ROWS = [
+    ['US','USD','美国','United States','🇺🇸','top','usa america 美国'],
+    ['GB','GBP','英国','United Kingdom','🇬🇧','top','uk britain 英国'],
+    ['DE','EUR','德国','Germany','🇩🇪','top','germany 德国'],
+    ['FR','EUR','法国','France','🇫🇷','top','france 法国'],
+    ['IT','EUR','意大利','Italy','🇮🇹','top','italy 意大利'],
+    ['ES','EUR','西班牙','Spain','🇪🇸','top','spain 西班牙'],
+    ['NL','EUR','荷兰','Netherlands','🇳🇱','top','netherlands 荷兰'],
+    ['BE','EUR','比利时','Belgium','🇧🇪','popular','belgium 比利时'],
+    ['AT','EUR','奥地利','Austria','🇦🇹','popular','austria 奥地利'],
+    ['IE','EUR','爱尔兰','Ireland','🇮🇪','popular','ireland 爱尔兰'],
+    ['PT','EUR','葡萄牙','Portugal','🇵🇹','popular','portugal 葡萄牙'],
+    ['FI','EUR','芬兰','Finland','🇫🇮','all','finland 芬兰'],
+    ['GR','EUR','希腊','Greece','🇬🇷','all','greece 希腊'],
+    ['LU','EUR','卢森堡','Luxembourg','🇱🇺','all','luxembourg 卢森堡'],
+    ['SK','EUR','斯洛伐克','Slovakia','🇸🇰','all','slovakia 斯洛伐克'],
+    ['SI','EUR','斯洛文尼亚','Slovenia','🇸🇮','all','slovenia 斯洛文尼亚'],
+    ['EE','EUR','爱沙尼亚','Estonia','🇪🇪','all','estonia 爱沙尼亚'],
+    ['LV','EUR','拉脱维亚','Latvia','🇱🇻','all','latvia 拉脱维亚'],
+    ['LT','EUR','立陶宛','Lithuania','🇱🇹','all','lithuania 立陶宛'],
+    ['MT','EUR','马耳他','Malta','🇲🇹','all','malta 马耳他'],
+    ['CY','EUR','塞浦路斯','Cyprus','🇨🇾','all','cyprus 塞浦路斯'],
+    ['HR','EUR','克罗地亚','Croatia','🇭🇷','all','croatia 克罗地亚'],
+    ['MY','MYR','马来西亚','Malaysia','🇲🇾','popular','malaysia 马来西亚 马币'],
+    ['SG','SGD','新加坡','Singapore','🇸🇬','popular','singapore 新加坡 新币'],
+    ['CN','CNY','中国大陆','Mainland China','🇨🇳','popular','china 中国 人民币'],
+    ['HK','HKD','中国香港','Hong Kong','🇭🇰','popular','hong kong 香港 港币'],
+    ['TW','TWD','中国台湾','Taiwan','🇹🇼','popular','taiwan 台湾 台币'],
+    ['MO','MOP','中国澳门','Macao','🇲🇴','all','macao 澳门'],
+    ['JP','JPY','日本','Japan','🇯🇵','popular','japan 日本 日元'],
+    ['KR','KRW','韩国','South Korea','🇰🇷','popular','korea 韩国 韩元'],
+    ['AU','AUD','澳大利亚','Australia','🇦🇺','popular','australia 澳大利亚 澳元'],
+    ['NZ','NZD','新西兰','New Zealand','🇳🇿','popular','new zealand 新西兰'],
+    ['CA','CAD','加拿大','Canada','🇨🇦','popular','canada 加拿大'],
+    ['CH','CHF','瑞士','Switzerland','🇨🇭','popular','switzerland 瑞士'],
+    ['TH','THB','泰国','Thailand','🇹🇭','popular','thailand 泰国'],
+    ['ID','IDR','印度尼西亚','Indonesia','🇮🇩','popular','indonesia 印尼'],
+    ['PH','PHP','菲律宾','Philippines','🇵🇭','popular','philippines 菲律宾'],
+    ['VN','VND','越南','Vietnam','🇻🇳','popular','vietnam 越南'],
+    ['IN','INR','印度','India','🇮🇳','popular','india 印度'],
+    ['AE','AED','阿联酋','United Arab Emirates','🇦🇪','popular','uae dubai 阿联酋 迪拜'],
+    ['SA','SAR','沙特阿拉伯','Saudi Arabia','🇸🇦','popular','saudi 沙特'],
+    ['QA','QAR','卡塔尔','Qatar','🇶🇦','all','qatar 卡塔尔'],
+    ['KW','KWD','科威特','Kuwait','🇰🇼','all','kuwait 科威特'],
+    ['BH','BHD','巴林','Bahrain','🇧🇭','all','bahrain 巴林'],
+    ['OM','OMR','阿曼','Oman','🇴🇲','all','oman 阿曼'],
+    ['JO','JOD','约旦','Jordan','🇯🇴','all','jordan 约旦'],
+    ['IL','ILS','以色列','Israel','🇮🇱','all','israel 以色列'],
+    ['EG','EGP','埃及','Egypt','🇪🇬','all','egypt 埃及'],
+    ['TR','TRY','土耳其','Turkey','🇹🇷','all','turkey 土耳其'],
+    ['SE','SEK','瑞典','Sweden','🇸🇪','all','sweden 瑞典'],
+    ['NO','NOK','挪威','Norway','🇳🇴','all','norway 挪威'],
+    ['DK','DKK','丹麦','Denmark','🇩🇰','all','denmark 丹麦'],
+    ['IS','ISK','冰岛','Iceland','🇮🇸','all','iceland 冰岛'],
+    ['PL','PLN','波兰','Poland','🇵🇱','all','poland 波兰'],
+    ['CZ','CZK','捷克','Czechia','🇨🇿','all','czech 捷克'],
+    ['HU','HUF','匈牙利','Hungary','🇭🇺','all','hungary 匈牙利'],
+    ['RO','RON','罗马尼亚','Romania','🇷🇴','all','romania 罗马尼亚'],
+    ['BG','BGN','保加利亚','Bulgaria','🇧🇬','all','bulgaria 保加利亚'],
+    ['RS','RSD','塞尔维亚','Serbia','🇷🇸','all','serbia 塞尔维亚'],
+    ['UA','UAH','乌克兰','Ukraine','🇺🇦','all','ukraine 乌克兰'],
+    ['GE','GEL','格鲁吉亚','Georgia','🇬🇪','all','georgia 格鲁吉亚'],
+    ['AM','AMD','亚美尼亚','Armenia','🇦🇲','all','armenia 亚美尼亚'],
+    ['AZ','AZN','阿塞拜疆','Azerbaijan','🇦🇿','all','azerbaijan 阿塞拜疆'],
+    ['KZ','KZT','哈萨克斯坦','Kazakhstan','🇰🇿','all','kazakhstan 哈萨克斯坦'],
+    ['UZ','UZS','乌兹别克斯坦','Uzbekistan','🇺🇿','all','uzbekistan 乌兹别克斯坦'],
+    ['RU','RUB','俄罗斯','Russia','🇷🇺','all','russia 俄罗斯'],
+    ['BY','BYN','白俄罗斯','Belarus','🇧🇾','all','belarus 白俄罗斯'],
+    ['MD','MDL','摩尔多瓦','Moldova','🇲🇩','all','moldova 摩尔多瓦'],
+    ['AL','ALL','阿尔巴尼亚','Albania','🇦🇱','all','albania 阿尔巴尼亚'],
+    ['MK','MKD','北马其顿','North Macedonia','🇲🇰','all','macedonia 北马其顿'],
+    ['BA','BAM','波黑','Bosnia and Herzegovina','🇧🇦','all','bosnia 波黑'],
+    ['BR','BRL','巴西','Brazil','🇧🇷','popular','brazil 巴西'],
+    ['MX','MXN','墨西哥','Mexico','🇲🇽','popular','mexico 墨西哥'],
+    ['AR','ARS','阿根廷','Argentina','🇦🇷','all','argentina 阿根廷'],
+    ['CL','CLP','智利','Chile','🇨🇱','all','chile 智利'],
+    ['CO','COP','哥伦比亚','Colombia','🇨🇴','all','colombia 哥伦比亚'],
+    ['PE','PEN','秘鲁','Peru','🇵🇪','all','peru 秘鲁'],
+    ['UY','UYU','乌拉圭','Uruguay','🇺🇾','all','uruguay 乌拉圭'],
+    ['BO','BOB','玻利维亚','Bolivia','🇧🇴','all','bolivia 玻利维亚'],
+    ['PY','PYG','巴拉圭','Paraguay','🇵🇾','all','paraguay 巴拉圭'],
+    ['CR','CRC','哥斯达黎加','Costa Rica','🇨🇷','all','costa rica 哥斯达黎加'],
+    ['GT','GTQ','危地马拉','Guatemala','🇬🇹','all','guatemala 危地马拉'],
+    ['HN','HNL','洪都拉斯','Honduras','🇭🇳','all','honduras 洪都拉斯'],
+    ['NI','NIO','尼加拉瓜','Nicaragua','🇳🇮','all','nicaragua 尼加拉瓜'],
+    ['PA','PAB','巴拿马','Panama','🇵🇦','all','panama 巴拿马'],
+    ['DO','DOP','多米尼加','Dominican Republic','🇩🇴','all','dominican 多米尼加'],
+    ['JM','JMD','牙买加','Jamaica','🇯🇲','all','jamaica 牙买加'],
+    ['TT','TTD','特立尼达和多巴哥','Trinidad and Tobago','🇹🇹','all','trinidad 特立尼达'],
+    ['BB','BBD','巴巴多斯','Barbados','🇧🇧','all','barbados 巴巴多斯'],
+    ['BS','BSD','巴哈马','Bahamas','🇧🇸','all','bahamas 巴哈马'],
+    ['ZA','ZAR','南非','South Africa','🇿🇦','popular','south africa 南非'],
+    ['NG','NGN','尼日利亚','Nigeria','🇳🇬','all','nigeria 尼日利亚'],
+    ['GH','GHS','加纳','Ghana','🇬🇭','all','ghana 加纳'],
+    ['KE','KES','肯尼亚','Kenya','🇰🇪','all','kenya 肯尼亚'],
+    ['UG','UGX','乌干达','Uganda','🇺🇬','all','uganda 乌干达'],
+    ['TZ','TZS','坦桑尼亚','Tanzania','🇹🇿','all','tanzania 坦桑尼亚'],
+    ['MA','MAD','摩洛哥','Morocco','🇲🇦','all','morocco 摩洛哥'],
+    ['TN','TND','突尼斯','Tunisia','🇹🇳','all','tunisia 突尼斯'],
+    ['SN','XOF','塞内加尔','Senegal','🇸🇳','all','senegal 塞内加尔'],
+    ['CI','XOF','科特迪瓦','Ivory Coast','🇨🇮','all','ivory coast 科特迪瓦'],
+    ['CM','XAF','喀麦隆','Cameroon','🇨🇲','all','cameroon 喀麦隆'],
+    ['ET','ETB','埃塞俄比亚','Ethiopia','🇪🇹','all','ethiopia 埃塞俄比亚'],
+    ['RW','RWF','卢旺达','Rwanda','🇷🇼','all','rwanda 卢旺达'],
+    ['MZ','MZN','莫桑比克','Mozambique','🇲🇿','all','mozambique 莫桑比克'],
+    ['AO','AOA','安哥拉','Angola','🇦🇴','all','angola 安哥拉'],
+    ['ZM','ZMW','赞比亚','Zambia','🇿🇲','all','zambia 赞比亚'],
+    ['BW','BWP','博茨瓦纳','Botswana','🇧🇼','all','botswana 博茨瓦纳'],
+    ['NA','NAD','纳米比亚','Namibia','🇳🇦','all','namibia 纳米比亚'],
+    ['MU','MUR','毛里求斯','Mauritius','🇲🇺','all','mauritius 毛里求斯'],
+    ['SC','SCR','塞舌尔','Seychelles','🇸🇨','all','seychelles 塞舌尔'],
+    ['PK','PKR','巴基斯坦','Pakistan','🇵🇰','all','pakistan 巴基斯坦'],
+    ['BD','BDT','孟加拉国','Bangladesh','🇧🇩','all','bangladesh 孟加拉'],
+    ['LK','LKR','斯里兰卡','Sri Lanka','🇱🇰','all','sri lanka 斯里兰卡'],
+    ['NP','NPR','尼泊尔','Nepal','🇳🇵','all','nepal 尼泊尔'],
+    ['MM','MMK','缅甸','Myanmar','🇲🇲','all','myanmar 缅甸'],
+    ['KH','KHR','柬埔寨','Cambodia','🇰🇭','all','cambodia 柬埔寨'],
+    ['LA','LAK','老挝','Laos','🇱🇦','all','laos 老挝'],
+    ['BN','BND','文莱','Brunei','🇧🇳','all','brunei 文莱'],
+    ['MV','MVR','马尔代夫','Maldives','🇲🇻','all','maldives 马尔代夫'],
+    ['FJ','FJD','斐济','Fiji','🇫🇯','all','fiji 斐济'],
+    ['PG','PGK','巴布亚新几内亚','Papua New Guinea','🇵🇬','all','papua 巴布亚'],
+    ['WS','WST','萨摩亚','Samoa','🇼🇸','all','samoa 萨摩亚'],
+    ['TO','TOP','汤加','Tonga','🇹🇴','all','tonga 汤加'],
+    ['LB','LBP','黎巴嫩','Lebanon','🇱🇧','all','lebanon 黎巴嫩'],
+    ['IQ','IQD','伊拉克','Iraq','🇮🇶','all','iraq 伊拉克'],
+    ['AF','AFN','阿富汗','Afghanistan','🇦🇫','all','afghanistan 阿富汗'],
+    ['MC','EUR','摩纳哥','Monaco','🇲🇨','all','monaco 摩纳哥'],
+    ['AD','EUR','安道尔','Andorra','🇦🇩','all','andorra 安道尔'],
+    ['SM','EUR','圣马力诺','San Marino','🇸🇲','all','san marino 圣马力诺'],
+    ['VA','EUR','梵蒂冈','Vatican City','🇻🇦','all','vatican 梵蒂冈'],
+    ['LI','CHF','列支敦士登','Liechtenstein','🇱🇮','all','liechtenstein 列支敦士登'],
+    ['PR','USD','波多黎各','Puerto Rico','🇵🇷','all','puerto rico 波多黎各'],
+    ['GU','USD','关岛','Guam','🇬🇺','all','guam 关岛'],
+    ['AS','USD','美属萨摩亚','American Samoa','🇦🇸','all','american samoa 美属萨摩亚'],
+    ['VI','USD','美属维尔京群岛','US Virgin Islands','🇻🇮','all','virgin islands 维尔京'],
+    ['MP','USD','北马里亚纳','Northern Mariana Islands','🇲🇵','all','mariana 马里亚纳'],
+    ['EC','USD','厄瓜多尔','Ecuador','🇪🇨','all','ecuador 厄瓜多尔'],
+    ['SV','USD','萨尔瓦多','El Salvador','🇸🇻','all','el salvador 萨尔瓦多'],
+    ['TL','USD','东帝汶','Timor-Leste','🇹🇱','all','timor 东帝汶'],
+    ['ZW','USD','津巴布韦','Zimbabwe','🇿🇼','all','zimbabwe 津巴布韦'],
+    ['ME','EUR','黑山','Montenegro','🇲🇪','all','montenegro 黑山'],
+    ['XK','EUR','科索沃','Kosovo','🇽🇰','all','kosovo 科索沃'],
+    ['RE','EUR','留尼汪','Reunion','🇷🇪','all','reunion 留尼汪'],
+    ['GP','EUR','瓜德罗普','Guadeloupe','🇬🇵','all','guadeloupe 瓜德罗普'],
+    ['MQ','EUR','马提尼克','Martinique','🇲🇶','all','martinique 马提尼克'],
+    ['GF','EUR','法属圭亚那','French Guiana','🇬🇫','all','french guiana 法属圭亚那'],
+    ['YT','EUR','马约特','Mayotte','🇾🇹','all','mayotte 马约特'],
+    ['PM','EUR','圣皮埃尔和密克隆','Saint Pierre and Miquelon','🇵🇲','all','saint pierre 圣皮埃尔'],
+    ['BL','EUR','圣巴泰勒米','Saint Barthelemy','🇧🇱','all','barthelemy 圣巴泰勒米'],
+    ['MF','EUR','法属圣马丁','Saint Martin','🇲🇫','all','saint martin 圣马丁'],
+    ['NC','XPF','新喀里多尼亚','New Caledonia','🇳🇨','all','new caledonia 新喀里多尼亚'],
+    ['PF','XPF','法属波利尼西亚','French Polynesia','🇵🇫','all','tahiti 波利尼西亚'],
+    ['WF','XPF','瓦利斯和富图纳','Wallis and Futuna','🇼🇫','all','wallis 瓦利斯'],
+    ['CW','ANG','库拉索','Curacao','🇨🇼','all','curacao 库拉索'],
+    ['SX','ANG','荷属圣马丁','Sint Maarten','🇸🇽','all','sint maarten'],
+    ['AW','AWG','阿鲁巴','Aruba','🇦🇼','all','aruba 阿鲁巴'],
+    ['KY','KYD','开曼群岛','Cayman Islands','🇰🇾','all','cayman 开曼'],
+    ['BM','BMD','百慕大','Bermuda','🇧🇲','all','bermuda 百慕大'],
+    ['GI','GIP','直布罗陀','Gibraltar','🇬🇮','all','gibraltar 直布罗陀'],
+    ['JE','GBP','泽西','Jersey','🇯🇪','all','jersey 泽西'],
+    ['GG','GBP','根西','Guernsey','🇬🇬','all','guernsey 根西'],
+    ['IM','GBP','马恩岛','Isle of Man','🇮🇲','all','isle of man 马恩岛'],
+    ['FO','DKK','法罗群岛','Faroe Islands','🇫🇴','all','faroe 法罗'],
+    ['GL','DKK','格陵兰','Greenland','🇬🇱','all','greenland 格陵兰'],
+    ['CK','NZD','库克群岛','Cook Islands','🇨🇰','all','cook islands 库克'],
+    ['NU','NZD','纽埃','Niue','🇳🇺','all','niue 纽埃'],
+    ['TK','NZD','托克劳','Tokelau','🇹🇰','all','tokelau 托克劳'],
+    ['TV','AUD','图瓦卢','Tuvalu','🇹🇻','all','tuvalu 图瓦卢'],
+    ['KI','AUD','基里巴斯','Kiribati','🇰🇮','all','kiribati 基里巴斯'],
+    ['NR','AUD','瑙鲁','Nauru','🇳🇷','all','nauru 瑙鲁'],
+    ['SB','SBD','所罗门群岛','Solomon Islands','🇸🇧','all','solomon 所罗门'],
+    ['VU','VUV','瓦努阿图','Vanuatu','🇻🇺','all','vanuatu 瓦努阿图'],
+    ['MN','MNT','蒙古','Mongolia','🇲🇳','all','mongolia 蒙古'],
+    ['BT','BTN','不丹','Bhutan','🇧🇹','all','bhutan 不丹'],
+    ['DJ','DJF','吉布提','Djibouti','🇩🇯','all','djibouti 吉布提'],
+    ['SO','SOS','索马里','Somalia','🇸🇴','all','somalia 索马里'],
+    ['SD','SDG','苏丹','Sudan','🇸🇩','all','sudan 苏丹'],
+    ['SS','SSP','南苏丹','South Sudan','🇸🇸','all','south sudan 南苏丹'],
+    ['LY','LYD','利比亚','Libya','🇱🇾','all','libya 利比亚'],
+    ['DZ','DZD','阿尔及利亚','Algeria','🇩🇿','all','algeria 阿尔及利亚'],
+    ['MR','MRU','毛里塔尼亚','Mauritania','🇲🇷','all','mauritania 毛里塔尼亚'],
+    ['ML','XOF','马里','Mali','🇲🇱','all','mali 马里'],
+    ['BF','XOF','布基纳法索','Burkina Faso','🇧🇫','all','burkina 布基纳法索'],
+    ['NE','XOF','尼日尔','Niger','🇳🇪','all','niger 尼日尔'],
+    ['TG','XOF','多哥','Togo','🇹🇬','all','togo 多哥'],
+    ['BJ','XOF','贝宁','Benin','🇧🇯','all','benin 贝宁'],
+    ['GW','XOF','几内亚比绍','Guinea-Bissau','🇬🇼','all','guinea-bissau 几内亚比绍'],
+    ['GA','XAF','加蓬','Gabon','🇬🇦','all','gabon 加蓬'],
+    ['CG','XAF','刚果（布）','Congo-Brazzaville','🇨🇬','all','congo brazzaville'],
+    ['CF','XAF','中非','Central African Republic','🇨🇫','all','central african 中非'],
+    ['TD','XAF','乍得','Chad','🇹🇩','all','chad 乍得'],
+    ['GQ','XAF','赤道几内亚','Equatorial Guinea','🇬🇶','all','equatorial guinea 赤道几内亚'],
+    ['CD','CDF','刚果（金）','DR Congo','🇨🇩','all','congo kinshasa 刚果金'],
+    ['MG','MGA','马达加斯加','Madagascar','🇲🇬','all','madagascar 马达加斯加'],
+    ['KM','KMF','科摩罗','Comoros','🇰🇲','all','comoros 科摩罗'],
+    ['CV','CVE','佛得角','Cape Verde','🇨🇻','all','cape verde 佛得角'],
+    ['ST','STN','圣多美和普林西比','Sao Tome and Principe','🇸🇹','all','sao tome 圣多美'],
+    ['GM','GMD','冈比亚','Gambia','🇬🇲','all','gambia 冈比亚'],
+    ['GN','GNF','几内亚','Guinea','🇬🇳','all','guinea 几内亚'],
+    ['SL','SLE','塞拉利昂','Sierra Leone','🇸🇱','all','sierra leone 塞拉利昂'],
+    ['LR','LRD','利比里亚','Liberia','🇱🇷','all','liberia 利比里亚'],
+    ['SL2','SLL','塞拉利昂旧币','Sierra Leone Legacy','🇸🇱','all','leone'],
+    ['BI','BIF','布隆迪','Burundi','🇧🇮','all','burundi 布隆迪'],
+    ['MW','MWK','马拉维','Malawi','🇲🇼','all','malawi 马拉维'],
+    ['LS','LSL','莱索托','Lesotho','🇱🇸','all','lesotho 莱索托'],
+    ['SZ','SZL','斯威士兰','Eswatini','🇸🇿','all','eswatini swaziland 斯威士兰'],
+    ['GY','GYD','圭亚那','Guyana','🇬🇾','all','guyana 圭亚那'],
+    ['SR','SRD','苏里南','Suriname','🇸🇷','all','suriname 苏里南'],
+    ['BZ','BZD','伯利兹','Belize','🇧🇿','all','belize 伯利兹'],
+    ['HT','HTG','海地','Haiti','🇭🇹','all','haiti 海地'],
+    ['CU','CUP','古巴','Cuba','🇨🇺','all','cuba 古巴'],
+    ['VE','VES','委内瑞拉','Venezuela','🇻🇪','all','venezuela 委内瑞拉'],
+    ['YE','YER','也门','Yemen','🇾🇪','all','yemen 也门'],
+    ['SY','SYP','叙利亚','Syria','🇸🇾','all','syria 叙利亚'],
+    ['PS','ILS','巴勒斯坦','Palestine','🇵🇸','all','palestine 巴勒斯坦'],
+    ['TM','TMT','土库曼斯坦','Turkmenistan','🇹🇲','all','turkmenistan 土库曼'],
+    ['KG','KGS','吉尔吉斯斯坦','Kyrgyzstan','🇰🇬','all','kyrgyzstan 吉尔吉斯'],
+    ['TJ','TJS','塔吉克斯坦','Tajikistan','🇹🇯','all','tajikistan 塔吉克'],
+    ['FK','FKP','福克兰群岛','Falkland Islands','🇫🇰','all','falkland 福克兰'],
+    ['SH','SHP','圣赫勒拿','Saint Helena','🇸🇭','all','saint helena 圣赫勒拿'],
+    ['AI','XCD','安圭拉','Anguilla','🇦🇮','all','anguilla'],
+    ['AG','XCD','安提瓜和巴布达','Antigua and Barbuda','🇦🇬','all','antigua'],
+    ['DM','XCD','多米尼克','Dominica','🇩🇲','all','dominica'],
+    ['GD','XCD','格林纳达','Grenada','🇬🇩','all','grenada'],
+    ['KN','XCD','圣基茨和尼维斯','Saint Kitts and Nevis','🇰🇳','all','kitts'],
+    ['LC','XCD','圣卢西亚','Saint Lucia','🇱🇨','all','lucia'],
+    ['VC','XCD','圣文森特','Saint Vincent and the Grenadines','🇻🇨','all','vincent'],
+    ['MS','XCD','蒙特塞拉特','Montserrat','🇲🇸','all','montserrat']
   ];
+
+  // Extra FX codes referenced above
+  Object.assign(FX_META, {
+    XPF: { name: '太平洋法郎', nameEn: 'CFP Franc', rate: 110 },
+    ANG: { name: '荷属安的列斯盾', nameEn: 'Netherlands Antillean Guilder', rate: 1.79 },
+    AWG: { name: '阿鲁巴弗罗林', nameEn: 'Aruban Florin', rate: 1.79 },
+    KYD: { name: '开曼群岛元', nameEn: 'Cayman Islands Dollar', rate: 0.83 },
+    BMD: { name: '百慕大元', nameEn: 'Bermudian Dollar', rate: 1 },
+    GIP: { name: '直布罗陀镑', nameEn: 'Gibraltar Pound', rate: 0.785 },
+    SBD: { name: '所罗门群岛元', nameEn: 'Solomon Islands Dollar', rate: 8.4 },
+    VUV: { name: '瓦努阿图瓦图', nameEn: 'Vanuatu Vatu', rate: 120 },
+    MNT: { name: '蒙古图格里克', nameEn: 'Mongolian Tugrik', rate: 3450 },
+    BTN: { name: '不丹努扎姆', nameEn: 'Bhutanese Ngultrum', rate: 84.4 },
+    DJF: { name: '吉布提法郎', nameEn: 'Djiboutian Franc', rate: 178 },
+    SOS: { name: '索马里先令', nameEn: 'Somali Shilling', rate: 570 },
+    SDG: { name: '苏丹镑', nameEn: 'Sudanese Pound', rate: 600 },
+    SSP: { name: '南苏丹镑', nameEn: 'South Sudanese Pound', rate: 1300 },
+    LYD: { name: '利比亚第纳尔', nameEn: 'Libyan Dinar', rate: 4.85 },
+    DZD: { name: '阿尔及利亚第纳尔', nameEn: 'Algerian Dinar', rate: 134 },
+    MRU: { name: '毛里塔尼亚乌吉亚', nameEn: 'Mauritanian Ouguiya', rate: 39.5 },
+    CDF: { name: '刚果法郎', nameEn: 'Congolese Franc', rate: 2850 },
+    MGA: { name: '马达加斯加阿里亚里', nameEn: 'Malagasy Ariary', rate: 4600 },
+    KMF: { name: '科摩罗法郎', nameEn: 'Comorian Franc', rate: 450 },
+    CVE: { name: '佛得角埃斯库多', nameEn: 'Cape Verdean Escudo', rate: 101 },
+    STN: { name: '圣多美多布拉', nameEn: 'Sao Tome Dobra', rate: 22.5 },
+    GMD: { name: '冈比亚达拉西', nameEn: 'Gambian Dalasi', rate: 70 },
+    GNF: { name: '几内亚法郎', nameEn: 'Guinean Franc', rate: 8600 },
+    SLE: { name: '塞拉利昂利昂', nameEn: 'Sierra Leonean Leone', rate: 22.5 },
+    LRD: { name: '利比里亚元', nameEn: 'Liberian Dollar', rate: 192 },
+    SLL: { name: '塞拉利昂旧利昂', nameEn: 'Old Leone', rate: 22500 },
+    BIF: { name: '布隆迪法郎', nameEn: 'Burundian Franc', rate: 2900 },
+    MWK: { name: '马拉维克瓦查', nameEn: 'Malawian Kwacha', rate: 1740 },
+    LSL: { name: '莱索托洛蒂', nameEn: 'Lesotho Loti', rate: 18.1 },
+    SZL: { name: '斯威士兰里兰吉尼', nameEn: 'Swazi Lilangeni', rate: 18.1 },
+    GYD: { name: '圭亚那元', nameEn: 'Guyanese Dollar', rate: 209 },
+    SRD: { name: '苏里南元', nameEn: 'Surinamese Dollar', rate: 32.5 },
+    BZD: { name: '伯利兹元', nameEn: 'Belize Dollar', rate: 2 },
+    HTG: { name: '海地古德', nameEn: 'Haitian Gourde', rate: 132 },
+    CUP: { name: '古巴比索', nameEn: 'Cuban Peso', rate: 24 },
+    VES: { name: '委内瑞拉玻利瓦尔', nameEn: 'Venezuelan Bolivar', rate: 45 },
+    YER: { name: '也门里亚尔', nameEn: 'Yemeni Rial', rate: 250 },
+    SYP: { name: '叙利亚镑', nameEn: 'Syrian Pound', rate: 13000 },
+    TMT: { name: '土库曼斯坦马纳特', nameEn: 'Turkmenistani Manat', rate: 3.5 },
+    KGS: { name: '吉尔吉斯斯坦索姆', nameEn: 'Kyrgyzstani Som', rate: 87 },
+    TJS: { name: '塔吉克斯坦索莫尼', nameEn: 'Tajikistani Somoni', rate: 10.9 },
+    FKP: { name: '福克兰群岛镑', nameEn: 'Falkland Islands Pound', rate: 0.785 },
+    SHP: { name: '圣赫勒拿镑', nameEn: 'Saint Helena Pound', rate: 0.785 },
+    XCD: { name: '东加勒比元', nameEn: 'East Caribbean Dollar', rate: 2.7 }
+  });
+
+  const CURRENCIES = DEST_ROWS.map((row) => {
+    const [id, code, country, countryEn, flag, tier, keywords] = row;
+    const meta = FX_META[code] || { name: code, nameEn: code, rate: 1 };
+    return {
+      id,
+      code,
+      name: meta.name,
+      nameEn: meta.nameEn,
+      country,
+      countryEn,
+      flag,
+      rateFromUSD: meta.rate,
+      tier,
+      keywords: (keywords || '') + ' ' + code.toLowerCase() + ' ' + meta.name + ' ' + meta.nameEn
+    };
+  });
 
   const I18N = {
     zh: {
@@ -909,9 +1291,6 @@
       delivery_sub: '仅支持本人或直系亲属名下银行卡直汇，不提供第三方收款账户',
       eta_express: '预计今天 15 分钟内到账',
       eta_standard: '预计 1–2 个工作日到账',
-      recent_title: '常用收款人',
-      recent_new: '+ 新收款人',
-      recent_new_sub: '手动填写资料',
       lock_48: '汇率已锁定 48h',
       eta: '预计到账：今天 15 分钟内',
       compare_title: '对比传统银行',
@@ -919,8 +1298,13 @@
       comp_bank: '传统国际电汇',
       chart_title: '近 7 日汇率走势',
       chart_now: '当前',
+      chart_slide_hint: '点箭头、拖动或滑动条查看每天汇率',
       chart_caption: '当前处于近 7 天高位区间，适合立即兑换',
-      rate_alert: '设置汇率提醒',
+      chart_caption_mid: '可左右切换，查看近 7 天每一天的中间价',
+      chart_day_detail: '{date} 中间价 {rate}',
+      rate_alert: '提醒',
+      modal_count: '共 {n} 个国家/地区',
+      modal_count_filtered: '找到 {n} 个结果',
       cta_step2: '继续 · 填写收款人',
       back_amount: '返回修改金额',
       bank_title: '收款人银行账户信息',
@@ -1008,7 +1392,7 @@
       cta_home: '返回首页发起新的一笔换汇',
       footer_main: 'NEXUS FX · 全球跨境换汇（仅限换汇打款，不提供收款账户）',
       footer_note: '银行级加密传输 · 合规换汇服务',
-      modal_title: '选择国家或货币（美金/欧元/英镑置顶）',
+      modal_title: '选择国家或货币（160+ · 美金/欧元/英镑置顶）',
       modal_search: '搜索货币、国家或代码',
       promo_modal_title: '新客专享福利已自动激活',
       promo_1: '1. 前 3 笔跨境换汇 0 手续费',
@@ -1107,9 +1491,6 @@
       delivery_sub: 'Bank payout to your own account or an immediate family member only',
       eta_express: 'Should arrive within 15 minutes today',
       eta_standard: 'Should arrive in 1–2 business days',
-      recent_title: 'Recent recipients',
-      recent_new: '+ New recipient',
-      recent_new_sub: 'Enter details manually',
       lock_48: 'Rate locked 48h',
       eta: 'ETA: within 15 minutes today',
       compare_title: 'Compare with banks',
@@ -1117,8 +1498,13 @@
       comp_bank: 'Traditional bank wire',
       chart_title: '7-day rate trend',
       chart_now: 'Now',
+      chart_slide_hint: 'Use arrows, drag, or the slider to inspect each day',
       chart_caption: 'Currently near the 7-day high. Good window to exchange.',
-      rate_alert: 'Set a rate alert',
+      chart_caption_mid: 'Swipe across the last 7 days to compare mid-market rates',
+      chart_day_detail: '{date} mid-market {rate}',
+      rate_alert: 'Alert',
+      modal_count: '{n} countries / regions',
+      modal_count_filtered: '{n} results',
       cta_step2: 'Continue · Add recipient',
       back_amount: 'Back to amount',
       bank_title: 'Recipient bank details',
@@ -1206,7 +1592,7 @@
       cta_home: 'Back home for a new exchange',
       footer_main: 'NEXUS FX · Global FX payout only. No receiving accounts.',
       footer_note: 'Bank-grade encryption · Compliant remittance',
-      modal_title: 'Choose a currency (USD / EUR / GBP first)',
+      modal_title: 'Choose country or currency (160+ · USD/EUR/GBP first)',
       modal_search: 'Search currency, country, or code',
       promo_modal_title: 'Welcome subsidy is active',
       promo_1: '1. First 3 transfers have 0.00 fee',
@@ -1262,8 +1648,8 @@
     }
   };
 
-  let sendCurrency = CURRENCIES[0];
-  let receiveCurrency = CURRENCIES[1];
+  let sendCurrency = CURRENCIES.find((c) => c.id === 'US') || CURRENCIES[0];
+  let receiveCurrency = CURRENCIES.find((c) => c.id === 'DE') || CURRENCIES[2];
   let modalTarget = 'receive';
   let isEnglish = false;
   let currentStep = 1;
@@ -1276,13 +1662,9 @@
   let transferSpeed = 'express';
   let freeTransfersLeft = 3;
   let compareOpen = false;
-  let chartOpen = false;
-
-  const RECENT_RECIPIENTS = [
-    { id: 'r1', name: 'John Doe', email: 'john@example.com', code: 'EUR', bankMain: 'DE89370400440532013000', bankExtra: 'COBADEFFXXX', relation: 'self' },
-    { id: 'r2', name: 'Li Wei', email: 'liwei@email.com', code: 'GBP', bankMain: '12345678', bankExtra: '20-00-00', relation: 'parent' },
-    { id: 'r3', name: 'Amy Tan', email: 'amy@email.com', code: 'SGD', bankMain: '1234567890', bankExtra: 'DBS Bank', relation: 'spouse' }
-  ];
+  let chartPoints = [];
+  let chartIndex = 6;
+  let chartDragStartX = null;
 
   function t(key) {
     const pack = isEnglish ? I18N.en : I18N.zh;
@@ -1306,7 +1688,6 @@
     if (mainReady) {
       renderTicker();
       renderQuickCurrencyBar();
-      if (document.getElementById('recent-recipients')) renderRecentRecipients();
       recalculateFX();
       renderOrderMethod();
       if (currentStep === 2) renderDynamicBankFields();
@@ -1377,46 +1758,10 @@
     mainReady = true;
     renderTicker();
     renderQuickCurrencyBar();
-    renderRecentRecipients();
     recalculateFX();
     startPromoCountdown();
     startRateLockCountdown();
     if (window.lucide) lucide.createIcons();
-  }
-
-  function renderRecentRecipients() {
-    const box = document.getElementById('recent-recipients');
-    if (!box) return;
-    box.innerHTML = RECENT_RECIPIENTS.map((r) => {
-      const c = CURRENCIES.find((x) => x.code === r.code) || CURRENCIES[1];
-      return '<button type="button" onclick="useRecentRecipient(\'' + r.id + '\')" class="shrink-0 min-w-[148px] p-3 rounded-xl bg-[#0F172A] border border-white/10 text-left cursor-pointer hover:border-white/25">' +
-        '<div class="flex items-center gap-2"><span class="text-lg">' + c.flag + '</span><span class="text-sm font-bold truncate">' + r.name + '</span></div>' +
-        '<div class="text-[11px] text-slate-400 mt-1">' + c.code + ' · ••••' + r.bankMain.slice(-4) + '</div>' +
-        '</button>';
-    }).join('') +
-      '<button type="button" onclick="goToStep(2)" class="shrink-0 min-w-[120px] p-3 rounded-xl border border-dashed border-white/15 text-left cursor-pointer text-slate-400">' +
-      '<div class="text-sm font-semibold text-[#9FE870]">' + t('recent_new') + '</div>' +
-      '<div class="text-[11px] mt-1">' + t('recent_new_sub') + '</div></button>';
-  }
-
-  function useRecentRecipient(id) {
-    const r = RECENT_RECIPIENTS.find((x) => x.id === id);
-    if (!r) return;
-    const found = CURRENCIES.find((c) => c.code === r.code);
-    if (found) {
-      if (found.code === sendCurrency.code) sendCurrency = receiveCurrency;
-      receiveCurrency = found;
-    }
-    renderQuickCurrencyBar();
-    recalculateFX();
-    goToStep(2);
-    document.getElementById('rec-name').value = r.name;
-    document.getElementById('rec-email').value = r.email;
-    renderDynamicBankFields();
-    const main = document.getElementById('rec-bank-main');
-    const extra = document.getElementById('rec-bank-extra');
-    if (main) main.value = r.bankMain;
-    if (extra) extra.value = r.bankExtra;
   }
 
   function setTransferSpeed(speed) {
@@ -1434,14 +1779,6 @@
     if (chevron) chevron.style.transform = compareOpen ? 'rotate(180deg)' : '';
   }
 
-  function toggleChartPanel() {
-    chartOpen = !chartOpen;
-    document.getElementById('chart-panel').classList.toggle('hidden', !chartOpen);
-    const chevron = document.getElementById('chart-chevron');
-    if (chevron) chevron.style.transform = chartOpen ? 'rotate(180deg)' : '';
-    if (chartOpen) recalculateFX();
-  }
-
   function startRateLockCountdown() {
     if (rateLockStarted) return;
     rateLockStarted = true;
@@ -1457,9 +1794,19 @@
     }, 1000);
   }
 
+  function uniqueQuickCurrencies() {
+    const preferred = ['USD', 'EUR', 'GBP', 'MYR', 'SGD', 'CNY', 'JPY', 'AUD', 'HKD', 'CAD'];
+    const list = [];
+    preferred.forEach((code) => {
+      const found = CURRENCIES.find((c) => c.code === code);
+      if (found) list.push(found);
+    });
+    return list;
+  }
+
   function renderQuickCurrencyBar() {
     const bar = document.getElementById('quick-currency-bar');
-    const topCurrencies = CURRENCIES.slice(0, 8);
+    const topCurrencies = uniqueQuickCurrencies();
     bar.innerHTML = topCurrencies.map((c) => {
       const isSelected = c.code === receiveCurrency.code;
       const isTop3 = c.tier === 'top';
@@ -1586,20 +1933,67 @@
       const ratio = receivedVal > 0 ? Math.max(8, Math.min(100, (bankReceivedVal / receivedVal) * 100)) : 0;
       bar.style.width = ratio + '%';
     }
-    if (chartOpen || document.getElementById('rate-chart')) renderRateChart(baseRate);
+    renderRateChart(baseRate);
   }
 
-  function renderRateChart(baseRate) {
+  function buildChartSeries(baseRate) {
     const factors = [0.972, 0.978, 0.969, 0.984, 0.988, 0.993, 1.000];
     const labels = ['12/05', '12/06', '12/07', '12/08', '12/09', '12/10', '12/11'];
-    const vals = factors.map((f) => baseRate * f);
+    return factors.map((f, i) => ({
+      label: labels[i],
+      value: baseRate * f
+    }));
+  }
+
+  function moveChartDay(delta) {
+    if (!chartPoints.length) return;
+    setChartDay(Math.max(0, Math.min(chartPoints.length - 1, chartIndex + delta)));
+  }
+
+  function setChartDay(index) {
+    if (!chartPoints.length) return;
+    chartIndex = Math.max(0, Math.min(chartPoints.length - 1, index));
+    updateChartSelectionUI();
+    drawRateChartSvg();
+  }
+
+  function updateChartSelectionUI() {
+    if (!chartPoints.length) return;
+    const point = chartPoints[chartIndex];
+    const rateDecimals = point.value >= 10 ? 2 : 4;
+    const dateEl = document.getElementById('chart-selected-date');
+    const rateEl = document.getElementById('chart-selected-rate');
+    const pairEl = document.getElementById('chart-selected-pair');
+    const slider = document.getElementById('chart-slider');
+    const caption = document.getElementById('chart-caption');
+    if (dateEl) dateEl.textContent = point.label;
+    if (rateEl) rateEl.textContent = point.value.toFixed(rateDecimals);
+    if (pairEl) pairEl.textContent = '1 ' + sendCurrency.code + ' = ' + receiveCurrency.code;
+    if (slider) {
+      slider.max = String(chartPoints.length - 1);
+      slider.value = String(chartIndex);
+    }
+    if (caption) {
+      const latest = chartPoints[chartPoints.length - 1].value;
+      const max = Math.max.apply(null, chartPoints.map((p) => p.value));
+      const nearHigh = point.value >= max * 0.995;
+      caption.textContent = chartIndex === chartPoints.length - 1
+        ? (nearHigh ? t('chart_caption') : t('chart_caption_mid'))
+        : t('chart_day_detail').replace('{date}', point.label).replace('{rate}', point.value.toFixed(rateDecimals));
+    }
+  }
+
+  function drawRateChartSvg() {
+    if (!chartPoints.length) return;
+    const vals = chartPoints.map((p) => p.value);
+    const labels = chartPoints.map((p) => p.label);
     const min = Math.min.apply(null, vals);
     const max = Math.max.apply(null, vals);
     const span = max - min || 1;
     const w = 360;
-    const h = 96;
-    const padX = 6;
-    const padY = 10;
+    const h = 110;
+    const padX = 10;
+    const padY = 14;
     const coords = vals.map((v, i) => {
       const x = padX + (i * (w - padX * 2)) / (vals.length - 1);
       const y = padY + (1 - (v - min) / span) * (h - padY * 2);
@@ -1608,25 +2002,67 @@
     const line = coords.map((c) => c[0].toFixed(1) + ',' + c[1].toFixed(1)).join(' ');
     const area = 'M ' + coords[0][0].toFixed(1) + ' ' + h + ' ' + coords.map((c) => 'L ' + c[0].toFixed(1) + ' ' + c[1].toFixed(1)).join(' ') + ' L ' + coords[coords.length - 1][0].toFixed(1) + ' ' + h + ' Z';
     const dots = coords.map((c, i) => {
-      const last = i === coords.length - 1;
-      return '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + (last ? 3.5 : 2) + '" fill="' + (last ? '#9FE870' : '#64748b') + '"></circle>';
+      const active = i === chartIndex;
+      return '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + (active ? 5 : 2.5) + '" fill="' + (active ? '#9FE870' : '#64748b') + '" stroke="' + (active ? '#070B14' : 'none') + '" stroke-width="2"></circle>';
     }).join('');
-    const labelRow = labels.map((lb) => '<span>' + lb + '</span>').join('');
-    document.getElementById('rate-chart').innerHTML =
-      '<svg viewBox="0 0 ' + w + ' ' + h + '" class="w-full h-24">' +
+    const markerX = coords[chartIndex][0];
+    const guide = '<line x1="' + markerX.toFixed(1) + '" y1="' + padY + '" x2="' + markerX.toFixed(1) + '" y2="' + (h - 4) + '" stroke="rgba(159,232,112,0.45)" stroke-width="1.5" stroke-dasharray="4 4"></line>';
+    const labelRow = labels.map((lb, i) => '<span class="' + (i === chartIndex ? 'text-[#9FE870] font-bold' : '') + '">' + lb + '</span>').join('');
+    const host = document.getElementById('rate-chart');
+    host.innerHTML =
+      '<svg id="rate-chart-svg" viewBox="0 0 ' + w + ' ' + h + '" class="w-full h-28 select-none">' +
       '<defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9FE870" stop-opacity="0.35"/><stop offset="100%" stop-color="#9FE870" stop-opacity="0"/></linearGradient></defs>' +
       '<path d="' + area + '" fill="url(#chartFill)"></path>' +
       '<polyline points="' + line + '" fill="none" stroke="#9FE870" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></polyline>' +
-      dots + '</svg>' +
-      '<div class="flex justify-between text-[10px] text-slate-500 font-mono-num">' + labelRow + '</div>';
-    const rateDecimals = baseRate >= 10 ? 2 : 4;
-    document.getElementById('chart-last').textContent = vals[vals.length - 1].toFixed(rateDecimals);
+      guide + dots + '</svg>' +
+      '<div class="flex justify-between text-[10px] text-slate-500 font-mono-num mt-1">' + labelRow + '</div>';
+    bindChartInteractions(host, coords, w);
+  }
+
+  function bindChartInteractions(host, coords, viewW) {
+    const svg = document.getElementById('rate-chart-svg');
+    if (!svg) return;
+    const pickFromClientX = (clientX) => {
+      const rect = svg.getBoundingClientRect();
+      const ratio = (clientX - rect.left) / rect.width;
+      const x = ratio * viewW;
+      let best = 0;
+      let bestDist = Infinity;
+      coords.forEach((c, i) => {
+        const d = Math.abs(c[0] - x);
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      });
+      setChartDay(best);
+    };
+    svg.onpointerdown = (e) => {
+      chartDragStartX = e.clientX;
+      svg.setPointerCapture(e.pointerId);
+      pickFromClientX(e.clientX);
+    };
+    svg.onpointermove = (e) => {
+      if (chartDragStartX == null) return;
+      pickFromClientX(e.clientX);
+    };
+    svg.onpointerup = () => { chartDragStartX = null; };
+    svg.onpointercancel = () => { chartDragStartX = null; };
+  }
+
+  function renderRateChart(baseRate) {
+    chartPoints = buildChartSeries(baseRate);
+    if (chartIndex > chartPoints.length - 1) chartIndex = chartPoints.length - 1;
+    updateChartSelectionUI();
+    drawRateChartSvg();
   }
 
   function openCurrencyModal(target) {
     modalTarget = target;
     document.getElementById('currency-search-input').value = '';
     document.getElementById('currency-modal').classList.remove('hidden');
+    const countEl = document.getElementById('currency-count');
+    if (countEl) countEl.textContent = t('modal_count').replace('{n}', String(CURRENCIES.length));
     filterCurrencies();
   }
 
@@ -1638,6 +2074,7 @@
     const query = document.getElementById('currency-search-input').value.trim().toLowerCase();
     const listContainer = document.getElementById('currency-list-container');
     const filtered = CURRENCIES.filter((c) =>
+      c.id.toLowerCase().includes(query) ||
       c.code.toLowerCase().includes(query) ||
       c.name.toLowerCase().includes(query) ||
       c.nameEn.toLowerCase().includes(query) ||
@@ -1645,23 +2082,29 @@
       c.countryEn.toLowerCase().includes(query) ||
       c.keywords.toLowerCase().includes(query)
     );
+    const countEl = document.getElementById('currency-count');
+    if (countEl) {
+      countEl.textContent = query
+        ? t('modal_count_filtered').replace('{n}', String(filtered.length))
+        : t('modal_count').replace('{n}', String(CURRENCIES.length));
+    }
     listContainer.innerHTML = filtered.map((c) => {
       const badge = c.tier === 'top' && !query
         ? '<span class="px-1.5 py-0.5 rounded bg-[#9FE870]/15 text-[#9FE870] text-[10px] font-bold">' + t('badge_core') + '</span>'
         : '';
-      return '<button type="button" onclick="pickCurrency(\'' + c.code + '\')" class="w-full p-3 rounded-xl bg-[#162033]/70 hover:bg-[#1E293B] border border-white/5 flex items-center justify-between text-left transition cursor-pointer"><div class="flex items-center gap-3"><span class="text-2xl">' + c.flag + '</span><div><div class="flex items-center gap-2"><span class="font-bold text-sm text-white">' + c.code + '</span><span class="text-xs text-slate-300">' + cName(c) + '</span>' + badge + '</div><div class="text-[11px] text-slate-400 mt-0.5">' + cCountry(c) + '</div></div></div><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i></button>';
+      return '<button type="button" onclick="pickCurrency(\'' + c.id + '\')" class="w-full p-3 rounded-xl bg-[#162033]/70 hover:bg-[#1E293B] border border-white/5 flex items-center justify-between text-left transition cursor-pointer"><div class="flex items-center gap-3"><span class="text-2xl">' + c.flag + '</span><div><div class="flex items-center gap-2"><span class="font-bold text-sm text-white">' + c.code + '</span><span class="text-xs text-slate-300">' + cName(c) + '</span>' + badge + '</div><div class="text-[11px] text-slate-400 mt-0.5">' + cCountry(c) + '</div></div></div><i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i></button>';
     }).join('');
     if (window.lucide) lucide.createIcons();
   }
 
-  function pickCurrency(code) {
-    const chosen = CURRENCIES.find((c) => c.code === code);
+  function pickCurrency(id) {
+    const chosen = CURRENCIES.find((c) => c.id === id);
     if (!chosen) return;
     if (modalTarget === 'send') {
-      if (chosen.code === receiveCurrency.code) receiveCurrency = sendCurrency;
+      if (chosen.id === receiveCurrency.id) receiveCurrency = sendCurrency;
       sendCurrency = chosen;
     } else {
-      if (chosen.code === sendCurrency.code) sendCurrency = receiveCurrency;
+      if (chosen.id === sendCurrency.id) sendCurrency = receiveCurrency;
       receiveCurrency = chosen;
     }
     closeCurrencyModal();
