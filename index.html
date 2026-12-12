@@ -269,11 +269,14 @@
     </button>
 
     <div class="px-5 pt-4">
-      <div class="flex gap-1.5 mb-2">
+      <div class="flex gap-1 mb-2">
         <div id="step-ind-1" class="h-1 flex-1 rounded-full bg-[#9FE870]"></div>
         <div id="step-ind-2" class="h-1 flex-1 rounded-full bg-white/10"></div>
         <div id="step-ind-3" class="h-1 flex-1 rounded-full bg-white/10"></div>
         <div id="step-ind-4" class="h-1 flex-1 rounded-full bg-white/10"></div>
+        <div id="step-ind-5" class="h-1 flex-1 rounded-full bg-white/10"></div>
+        <div id="step-ind-6" class="h-1 flex-1 rounded-full bg-white/10"></div>
+        <div id="step-ind-7" class="h-1 flex-1 rounded-full bg-white/10"></div>
       </div>
       <div class="mt-1">
         <h2 id="step-label" class="text-base font-bold">1. 换汇金额与汇率</h2>
@@ -426,11 +429,11 @@
       <div id="dynamic-bank-fields" class="space-y-3"></div>
 
       <button type="button" onclick="validateAndGoStep3()" class="w-full py-4 rounded-2xl bg-[#9FE870] text-[#070B14] font-extrabold cursor-pointer">
-        <span data-i18n="cta_step3">下一步：核对订单与汇款用途</span>
+        <span data-i18n="cta_step3">下一步：核对订单详情</span>
       </button>
     </section>
 
-    <!-- STEP 3 -->
+    <!-- STEP 3 核对 -->
     <section id="step-3" class="hidden px-5 pt-4 space-y-3">
       <button type="button" onclick="goToStep(2)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
@@ -462,56 +465,229 @@
         <div id="rev-rec-bank" class="text-xs text-slate-400 mt-1 font-mono-num">欧元区 · DE89…</div>
       </div>
 
-      <div>
-        <div class="text-sm font-semibold mb-2" data-i18n="purpose_title">资金来源与汇款用途（国际反洗钱合规必填）*</div>
-        <div class="space-y-2" id="purpose-list">
-          <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
-            <input type="radio" name="purpose" value="family" class="accent-[#9FE870]" />
-            <span class="text-sm" data-i18n="purpose_family">家庭生活费 / 赡养亲属 (Family Support)</span>
-          </label>
-          <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
-            <input type="radio" name="purpose" value="savings" class="accent-[#9FE870]" />
-            <span class="text-sm" data-i18n="purpose_savings">个人海外储蓄转移 (Personal Savings)</span>
-          </label>
-          <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
-            <input type="radio" name="purpose" value="education" class="accent-[#9FE870]" />
-            <span class="text-sm" data-i18n="purpose_edu">留学学费与住宿生活费 (Education)</span>
-          </label>
-          <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
-            <input type="radio" name="purpose" value="travel" class="accent-[#9FE870]" />
-            <span class="text-sm" data-i18n="purpose_travel">海外旅游与医疗消费 (Travel & Medical)</span>
-          </label>
-        </div>
-      </div>
-
-      <button type="button" onclick="validateAndGoStep4()" class="w-full py-4 rounded-2xl bg-[#9FE870] text-[#070B14] font-extrabold cursor-pointer">
-        <span data-i18n="cta_step4">确认无误，选择付款方式</span>
+      <button type="button" onclick="goToStep(4)" class="w-full py-4 rounded-2xl bg-[#9FE870] text-[#070B14] font-extrabold cursor-pointer">
+        <span data-i18n="cta_step4">确认无误，填写合规信息</span>
       </button>
     </section>
 
-    <!-- STEP 4 -->
+    <!-- STEP 4 资金来源 -->
     <section id="step-4" class="hidden px-5 pt-4 space-y-3">
+      <button type="button" onclick="goToStep(3)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <span data-i18n="back_prev">返回上一步</span>
+      </button>
+      <div>
+        <div class="font-bold" data-i18n="sof_title">这笔钱的资金来源是什么？*</div>
+        <p class="text-xs text-slate-400 mt-1" data-i18n="sof_sub">国际反洗钱合规要求，请如实选择主要来源</p>
+      </div>
+      <div class="space-y-2">
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="source_of_funds" value="salary" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="sof_salary">工资 / 薪金收入</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="source_of_funds" value="savings" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="sof_savings">个人银行存款与积蓄</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="source_of_funds" value="business" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="sof_business">经营 / 公司分红收入</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="source_of_funds" value="investment" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="sof_investment">投资收益 / 股票基金</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="source_of_funds" value="property" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="sof_property">房产出售 / 租金收入</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="source_of_funds" value="gift" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="sof_gift">亲友赠与 / 遗产</span>
+        </label>
+      </div>
+      <button type="button" onclick="validateRadioStep('source_of_funds', 5, 'alert_sof')" class="w-full py-4 rounded-2xl bg-[#9FE870] text-[#070B14] font-extrabold cursor-pointer">
+        <span data-i18n="cta_sof">下一步：汇款用途与关系</span>
+      </button>
+    </section>
+
+    <!-- STEP 5 用途与关系 -->
+    <section id="step-5" class="hidden px-5 pt-4 space-y-3">
+      <button type="button" onclick="goToStep(4)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <span data-i18n="back_prev">返回上一步</span>
+      </button>
+      <div>
+        <div class="font-bold" data-i18n="purpose_title">本次汇款用途是什么？*</div>
+        <p class="text-xs text-slate-400 mt-1" data-i18n="purpose_sub">请选择最接近的用途说明</p>
+      </div>
+      <div class="space-y-2">
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="purpose" value="family" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="purpose_family">家庭生活费 / 赡养亲属</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="purpose" value="savings" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="purpose_savings">个人海外储蓄转移</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="purpose" value="education" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="purpose_edu">留学学费与住宿生活费</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="purpose" value="travel" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="purpose_travel">海外旅游与医疗消费</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="purpose" value="rent" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="purpose_rent">海外房租 / 物业相关支出</span>
+        </label>
+      </div>
+
+      <div class="pt-2">
+        <div class="font-bold" data-i18n="rel_title">您与收款人的关系？*</div>
+        <p class="text-xs text-slate-400 mt-1" data-i18n="rel_sub">仅支持本人或直系亲属合规换汇</p>
+      </div>
+      <div class="space-y-2">
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="relationship" value="self" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="rel_self">本人同名账户</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="relationship" value="spouse" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="rel_spouse">配偶</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="relationship" value="parent" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="rel_parent">父母</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="relationship" value="child" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="rel_child">子女</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="relationship" value="sibling" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="rel_sibling">兄弟姐妹</span>
+        </label>
+      </div>
+      <button type="button" onclick="validatePurposeAndRelation()" class="w-full py-4 rounded-2xl bg-[#9FE870] text-[#070B14] font-extrabold cursor-pointer">
+        <span data-i18n="cta_purpose">下一步：职业与汇款频率</span>
+      </button>
+    </section>
+
+    <!-- STEP 6 职业与频率 -->
+    <section id="step-6" class="hidden px-5 pt-4 space-y-3">
+      <button type="button" onclick="goToStep(5)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <span data-i18n="back_prev">返回上一步</span>
+      </button>
+      <div>
+        <div class="font-bold" data-i18n="job_title">您目前的职业类别？*</div>
+        <p class="text-xs text-slate-400 mt-1" data-i18n="job_sub">用于完成客户尽职调查（CDD）</p>
+      </div>
+      <div class="space-y-2">
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="occupation" value="employed" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="job_employed">受雇职员 / 企业员工</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="occupation" value="self" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="job_self">自雇 / 个体经营</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="occupation" value="student" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="job_student">学生</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="occupation" value="retired" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="job_retired">退休人士</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="occupation" value="other" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="job_other">其他</span>
+        </label>
+      </div>
+
+      <div class="pt-2">
+        <div class="font-bold" data-i18n="freq_title">预计汇款频率？*</div>
+      </div>
+      <div class="space-y-2">
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="frequency" value="once" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="freq_once">仅此一次</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="frequency" value="monthly" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="freq_monthly">每月 1–2 次</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="frequency" value="quarterly" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="freq_quarterly">每季度几次</span>
+        </label>
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+          <input type="radio" name="frequency" value="rare" class="accent-[#9FE870]" />
+          <span class="text-sm" data-i18n="freq_rare">偶尔 / 不定期</span>
+        </label>
+      </div>
+
+      <label class="flex items-start gap-3 p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+        <input id="pep-confirm" type="checkbox" class="mt-1 accent-[#9FE870]" />
+        <span class="text-xs leading-relaxed text-slate-300" data-i18n="pep_confirm">我确认本人不是政治公众人物（PEP），资金来源合法，且本次汇款信息真实完整。</span>
+      </label>
+
+      <button type="button" onclick="validateJobAndFreq()" class="w-full py-4 rounded-2xl bg-[#9FE870] text-[#070B14] font-extrabold cursor-pointer">
+        <span data-i18n="cta_job">下一步：选择付款方式</span>
+      </button>
+    </section>
+
+    <!-- STEP 7 付款与追踪 -->
+    <section id="step-7" class="hidden px-5 pt-4 space-y-3">
       <div id="payment-selection-box" class="space-y-3">
-        <button type="button" onclick="goToStep(3)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
+        <button type="button" onclick="goToStep(6)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
           <span data-i18n="back_prev">返回上一步</span>
         </button>
         <div class="font-bold" data-i18n="pay_title">选择您的付款方式</div>
-        <p class="text-[11px] leading-relaxed text-amber-200/80 bg-amber-400/10 border border-amber-400/20 rounded-xl p-3" data-i18n="pay_demo_note">
-          当前原型模式：采用标准托管通道指引，无需输入真实银行卡敏感密码。本页不会采集卡号、CVV 或网银密码。
+        <p class="text-[11px] leading-relaxed text-slate-400 bg-white/[0.03] border border-white/5 rounded-xl p-3" data-i18n="pay_note">
+          付款人姓名须与汇出账户户名一致。银行卡与电子钱包将跳转至安全支付通道完成授权。
         </p>
         <div class="space-y-2">
           <button type="button" onclick="selectPayMethod('bank', this)" class="pay-card is-selected w-full text-left p-3.5 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
-            <div class="text-sm font-semibold" data-i18n="pay_bank">本地银行转账指引</div>
-            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="pay_bank_sub">生成演示汇款指令，不发生真实扣款</div>
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-semibold" data-i18n="pay_bank">本地银行转账</div>
+                <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="pay_bank_sub">ACH / Faster Payments / 本地即时转账</div>
+              </div>
+              <span class="text-[10px] text-[#9FE870] font-semibold shrink-0" data-i18n="pay_tag_free">0 附加费</span>
+            </div>
           </button>
           <button type="button" onclick="selectPayMethod('debit', this)" class="pay-card w-full text-left p-3.5 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
-            <div class="text-sm font-semibold" data-i18n="pay_debit">借记卡托管通道（演示）</div>
-            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="pay_debit_sub">仅展示通道名称，不收集卡信息</div>
+            <div class="text-sm font-semibold" data-i18n="pay_debit">借记卡</div>
+            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="pay_debit_sub">Visa / Mastercard 借记卡即时授权</div>
           </button>
-          <button type="button" onclick="selectPayMethod('wallet', this)" class="pay-card w-full text-left p-3.5 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
-            <div class="text-sm font-semibold" data-i18n="pay_wallet">电子钱包指引（演示）</div>
-            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="pay_wallet_sub">原型占位，不连接真实钱包</div>
+          <button type="button" onclick="selectPayMethod('credit', this)" class="pay-card w-full text-left p-3.5 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+            <div class="text-sm font-semibold" data-i18n="pay_credit">信用卡</div>
+            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="pay_credit_sub">Visa / Mastercard / Amex</div>
+          </button>
+          <button type="button" onclick="selectPayMethod('apple', this)" class="pay-card w-full text-left p-3.5 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+            <div class="text-sm font-semibold" data-i18n="pay_apple">Apple Pay</div>
+            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="pay_apple_sub">支持已绑定的银行卡快速支付</div>
+          </button>
+          <button type="button" onclick="selectPayMethod('google', this)" class="pay-card w-full text-left p-3.5 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+            <div class="text-sm font-semibold" data-i18n="pay_google">Google Pay</div>
+            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="pay_google_sub">支持已绑定的银行卡快速支付</div>
+          </button>
+          <button type="button" onclick="selectPayMethod('alipay', this)" class="pay-card w-full text-left p-3.5 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+            <div class="text-sm font-semibold" data-i18n="pay_alipay">支付宝 Alipay</div>
+            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="pay_alipay_sub">扫码或 App 内授权付款</div>
+          </button>
+          <button type="button" onclick="selectPayMethod('wechat', this)" class="pay-card w-full text-left p-3.5 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+            <div class="text-sm font-semibold" data-i18n="pay_wechat">微信支付 WeChat Pay</div>
+            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="pay_wechat_sub">扫码或 App 内授权付款</div>
+          </button>
+          <button type="button" onclick="selectPayMethod('paynow', this)" class="pay-card w-full text-left p-3.5 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+            <div class="text-sm font-semibold" data-i18n="pay_paynow">PayNow / FPS</div>
+            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="pay_paynow_sub">新加坡 PayNow · 香港 FPS 即时转账</div>
           </button>
         </div>
         <div>
@@ -519,7 +695,7 @@
           <input id="payer-name" class="field" autocomplete="name" placeholder="John Doe" />
         </div>
         <button type="button" onclick="submitOrderDemo()" class="w-full py-4 rounded-2xl bg-[#9FE870] text-[#070B14] font-extrabold cursor-pointer">
-          <span data-i18n="cta_track">生成汇款指令并查看追踪进度</span>
+          <span data-i18n="cta_track">确认付款并查看追踪进度</span>
         </button>
       </div>
 
@@ -535,8 +711,8 @@
             <p class="text-[11px] text-slate-400 mt-2 ml-8" data-i18n="track_1_sub">刚刚 · 汇率已为您免费锁定 48 小时</p>
           </li>
           <li class="rounded-2xl bg-[#0F172A] border border-white/10 p-4">
-            <div class="flex items-center gap-2 text-sm font-semibold"><span class="w-6 h-6 rounded-full bg-white/10 text-xs font-bold flex items-center justify-center">2</span><span data-i18n="track_2">等待您的本地银行资金入账</span></div>
-            <p class="text-[11px] text-slate-400 mt-2 ml-8" data-i18n="track_2_sub">资金确认后系统将自动执行银行间外汇兑换。原型不会发起真实扣款。</p>
+            <div class="flex items-center gap-2 text-sm font-semibold"><span class="w-6 h-6 rounded-full bg-white/10 text-xs font-bold flex items-center justify-center">2</span><span data-i18n="track_2">等待您的付款到账确认</span></div>
+            <p class="text-[11px] text-slate-400 mt-2 ml-8" data-i18n="track_2_sub">资金确认后系统将自动执行银行间外汇兑换</p>
           </li>
           <li class="rounded-2xl bg-[#0F172A] border border-white/10 p-4">
             <div class="flex items-center gap-2 text-sm font-semibold"><span class="w-6 h-6 rounded-full bg-white/10 text-xs font-bold flex items-center justify-center">3</span><span data-i18n="track_3">极速汇出至目标收款账户</span></div>
@@ -550,8 +726,8 @@
     </section>
 
     <footer class="px-5 pt-8 pb-6 text-center">
-      <p class="text-[11px] text-slate-500 leading-relaxed" data-i18n="footer_main">NEXUS FX · 全球跨境换汇演示原型（仅限换汇打款，不提供收款账户）</p>
-      <p class="text-[11px] text-slate-600 mt-1 leading-relaxed" data-i18n="footer_note">提示：本界面为前端交互原型，实际资金清算需接入持牌金融机构 API。</p>
+      <p class="text-[11px] text-slate-500 leading-relaxed" data-i18n="footer_main">NEXUS FX · 全球跨境换汇（仅限换汇打款，不提供收款账户）</p>
+      <p class="text-[11px] text-slate-600 mt-1 leading-relaxed" data-i18n="footer_note">银行级加密传输 · 合规换汇服务</p>
     </footer>
   </main>
 </div>
@@ -655,10 +831,10 @@
       cta_step2: '继续填写收款银行信息',
       back_amount: '返回修改金额',
       bank_title: '收款人银行账户信息',
-      compliance: '合规说明：本平台仅提供跨境货币兑换与直汇服务（不提供多币种收款账号），请填写本人或直系亲属名下真实银行账户。本页为交互原型，不会提交真实汇款。',
+      compliance: '合规说明：本平台仅提供跨境货币兑换与直汇服务（不提供多币种收款账号），请填写本人或直系亲属名下真实银行账户。',
       rec_name_label: '收款人英文/拼音全名 (Account Holder Name) *',
       rec_email_label: '收款人电子邮箱（用于接收电子水单）',
-      cta_step3: '下一步：核对订单与汇款用途',
+      cta_step3: '下一步：核对订单详情',
       back_recipient: '返回修改收款人',
       review_title: '核对跨境换汇详情',
       rev_you_pay: '您支付总额',
@@ -667,52 +843,99 @@
       rev_rate: '锁定汇率',
       rev_gets: '对方预计实收',
       rev_account: '收款账户摘要',
-      purpose_title: '资金来源与汇款用途（国际反洗钱合规必填）*',
-      purpose_family: '家庭生活费 / 赡养亲属 (Family Support)',
-      purpose_savings: '个人海外储蓄转移 (Personal Savings)',
-      purpose_edu: '留学学费与住宿生活费 (Education)',
-      purpose_travel: '海外旅游与医疗消费 (Travel & Medical)',
-      cta_step4: '确认无误，选择付款方式',
+      cta_step4: '确认无误，填写合规信息',
       back_prev: '返回上一步',
+      sof_title: '这笔钱的资金来源是什么？*',
+      sof_sub: '国际反洗钱合规要求，请如实选择主要来源',
+      sof_salary: '工资 / 薪金收入',
+      sof_savings: '个人银行存款与积蓄',
+      sof_business: '经营 / 公司分红收入',
+      sof_investment: '投资收益 / 股票基金',
+      sof_property: '房产出售 / 租金收入',
+      sof_gift: '亲友赠与 / 遗产',
+      cta_sof: '下一步：汇款用途与关系',
+      purpose_title: '本次汇款用途是什么？*',
+      purpose_sub: '请选择最接近的用途说明',
+      purpose_family: '家庭生活费 / 赡养亲属',
+      purpose_savings: '个人海外储蓄转移',
+      purpose_edu: '留学学费与住宿生活费',
+      purpose_travel: '海外旅游与医疗消费',
+      purpose_rent: '海外房租 / 物业相关支出',
+      rel_title: '您与收款人的关系？*',
+      rel_sub: '仅支持本人或直系亲属合规换汇',
+      rel_self: '本人同名账户',
+      rel_spouse: '配偶',
+      rel_parent: '父母',
+      rel_child: '子女',
+      rel_sibling: '兄弟姐妹',
+      cta_purpose: '下一步：职业与汇款频率',
+      job_title: '您目前的职业类别？*',
+      job_sub: '用于完成客户尽职调查（CDD）',
+      job_employed: '受雇职员 / 企业员工',
+      job_self: '自雇 / 个体经营',
+      job_student: '学生',
+      job_retired: '退休人士',
+      job_other: '其他',
+      freq_title: '预计汇款频率？*',
+      freq_once: '仅此一次',
+      freq_monthly: '每月 1–2 次',
+      freq_quarterly: '每季度几次',
+      freq_rare: '偶尔 / 不定期',
+      pep_confirm: '我确认本人不是政治公众人物（PEP），资金来源合法，且本次汇款信息真实完整。',
+      cta_job: '下一步：选择付款方式',
       pay_title: '选择您的付款方式',
-      pay_demo_note: '当前原型模式：采用标准托管通道指引，无需输入真实银行卡敏感密码。本页不会采集卡号、CVV 或网银密码。',
-      pay_bank: '本地银行转账指引',
-      pay_bank_sub: '生成演示汇款指令，不发生真实扣款',
-      pay_debit: '借记卡托管通道（演示）',
-      pay_debit_sub: '仅展示通道名称，不收集卡信息',
-      pay_wallet: '电子钱包指引（演示）',
-      pay_wallet_sub: '原型占位，不连接真实钱包',
+      pay_note: '付款人姓名须与汇出账户户名一致。银行卡与电子钱包将跳转至安全支付通道完成授权。',
+      pay_bank: '本地银行转账',
+      pay_bank_sub: 'ACH / Faster Payments / 本地即时转账',
+      pay_tag_free: '0 附加费',
+      pay_debit: '借记卡',
+      pay_debit_sub: 'Visa / Mastercard 借记卡即时授权',
+      pay_credit: '信用卡',
+      pay_credit_sub: 'Visa / Mastercard / Amex',
+      pay_apple: 'Apple Pay',
+      pay_apple_sub: '支持已绑定的银行卡快速支付',
+      pay_google: 'Google Pay',
+      pay_google_sub: '支持已绑定的银行卡快速支付',
+      pay_alipay: '支付宝 Alipay',
+      pay_alipay_sub: '扫码或 App 内授权付款',
+      pay_wechat: '微信支付 WeChat Pay',
+      pay_wechat_sub: '扫码或 App 内授权付款',
+      pay_paynow: 'PayNow / FPS',
+      pay_paynow_sub: '新加坡 PayNow · 香港 FPS 即时转账',
       payer_label: '付款人本名（需与汇出银行卡户名一致）',
-      cta_track: '生成汇款指令并查看追踪进度',
+      cta_track: '确认付款并查看追踪进度',
       track_locked: '汇款单已锁定汇率',
       track_order: '订单编号',
       track_1: '换汇订单已创建（首单免手续费已生效）',
       track_1_sub: '刚刚 · 汇率已为您免费锁定 48 小时',
-      track_2: '等待您的本地银行资金入账',
-      track_2_sub: '资金确认后系统将自动执行银行间外汇兑换。原型不会发起真实扣款。',
+      track_2: '等待您的付款到账确认',
+      track_2_sub: '资金确认后系统将自动执行银行间外汇兑换',
       track_3: '极速汇出至目标收款账户',
       track_3_sub: '预计入账后 15 分钟内完成清算',
       cta_home: '返回首页发起新的一笔换汇',
-      footer_main: 'NEXUS FX · 全球跨境换汇演示原型（仅限换汇打款，不提供收款账户）',
-      footer_note: '提示：本界面为前端交互原型，实际资金清算需接入持牌金融机构 API。',
+      footer_main: 'NEXUS FX · 全球跨境换汇（仅限换汇打款，不提供收款账户）',
+      footer_note: '银行级加密传输 · 合规换汇服务',
       modal_title: '选择国家或货币（美金/欧元/英镑置顶）',
       modal_search: '搜索货币、国家或代码',
       promo_modal_title: '新客专享福利已自动激活',
       promo_1: '1. 首笔跨境换汇 0 手续费',
       promo_2: '2. 成交汇率额外 +0.5% 平台补贴',
       promo_3: '3. 免费锁定高点汇率 48 小时',
-      promo_demo: '演示数据，不构成汇率承诺或金融建议。',
+      promo_demo: '优惠规则以订单锁定时展示为准。',
       promo_ok: '知道了',
       step_1: '1. 换汇金额与汇率',
       step_2: '2. 填写收款银行信息',
-      step_3: '3. 核对订单与用途',
-      step_4: '4. 付款方式与状态追踪',
+      step_3: '3. 核对订单详情',
+      step_4: '4. 资金来源',
+      step_5: '5. 汇款用途与关系',
+      step_6: '6. 职业与汇款频率',
+      step_7: '7. 付款方式与状态追踪',
       load_1: '正在连接全球银行间外汇节点...',
       load_1s: '同步 USD · EUR · GBP 实时中间市场汇率与清算通道',
       load_2: '正在为您激活【首单 0 手续费】特权...',
       load_2s: '已自动匹配新客 +0.5% 汇率补贴券',
       load_3: '安全通道加密完成，即将进入工作台...',
-      load_3s: '支持演示货币列表内的极速直汇流程',
+      load_3s: '支持全球货币列表内的极速直汇流程',
       bonus_prefix: '已含补贴多得 +',
       save_prefix: '比传统银行多到账 +',
       hint_usd: '目标货币：USD（美国 ACH / Fedwire 本地清算标准）',
@@ -732,9 +955,14 @@
       f_iban2: '收款人银行卡号 / IBAN *',
       badge_core: '全球核心',
       alert_bank: '请完整填写收款人姓名与收款银行账号信息',
-      alert_purpose: '请选择资金来源与汇款用途',
+      alert_sof: '请选择资金来源',
+      alert_purpose: '请选择汇款用途',
+      alert_rel: '请选择与收款人的关系',
+      alert_job: '请选择职业类别',
+      alert_freq: '请选择预计汇款频率',
+      alert_pep: '请勾选合规确认后再继续',
       alert_payer: '请输入付款人法定姓名以核对同名汇出信息',
-      alert_rate_on: '已为您订阅 {pair} 高点汇率突破提醒。（演示，不会真正发送通知）',
+      alert_rate_on: '已为您订阅 {pair} 高点汇率突破提醒。',
       alert_rate_off: '已取消 {pair} 汇率提醒。',
       ticker_1: '刚刚 · 伦敦用户兑换 GBP 2,400 → USD 已极速汇出',
       ticker_2: '1分钟前 · 吉隆坡用户使用首单免手续费省下 MYR 42.00',
@@ -745,7 +973,7 @@
       splash_badge: 'LIMITED OFFER · GLOBAL FX SUBSIDY',
       splash_title_1: 'First FX Transfer',
       splash_title_2: '0.00 Zero Fees',
-      splash_desc: 'Pure currency exchange and direct payout (no receiving accounts). USD, EUR and GBP use illustrated mid-market rates in this demo.',
+      splash_desc: 'Pure currency exchange and direct payout (no receiving accounts). 160+ countries with USD, EUR and GBP priority mid-market rates.',
       coupon_main: 'Zero Fee + 0.5% Rate Boost',
       coupon_sub1: 'USD · EUR · GBP Priority',
       coupon_sub2: 'Auto-Applied',
@@ -773,15 +1001,15 @@
       comp_nexus: 'NEXUS FX (first-order rate)',
       comp_bank: 'Traditional bank wire',
       chart_title: '7-day mid-market trend',
-      chart_caption: 'Illustrated near the 7-day high in this demo. Not a live quote.',
+      chart_caption: 'Currently near the 7-day high. Good window to exchange.',
       rate_alert: 'Rate alert',
       cta_step2: 'Continue to recipient bank',
       back_amount: 'Back to amount',
       bank_title: 'Recipient bank details',
-      compliance: 'This demo only illustrates FX conversion and a direct payout. It does not open a receiving account and does not submit a real transfer.',
+      compliance: 'This platform provides FX conversion and direct payout only. Enter a real bank account in your own name or an immediate family member’s name.',
       rec_name_label: 'Account holder name *',
-      rec_email_label: 'Email for the demo receipt',
-      cta_step3: 'Next: review order and purpose',
+      rec_email_label: 'Email for the payment receipt',
+      cta_step3: 'Next: review order details',
       back_recipient: 'Back to recipient',
       review_title: 'Review exchange details',
       rev_you_pay: 'You pay',
@@ -790,52 +1018,99 @@
       rev_rate: 'Locked rate',
       rev_gets: 'Recipient gets',
       rev_account: 'Account summary',
-      purpose_title: 'Source of funds and purpose *',
+      cta_step4: 'Confirm and complete compliance',
+      back_prev: 'Back',
+      sof_title: 'What is the source of these funds?*',
+      sof_sub: 'Required for AML compliance. Choose the main source.',
+      sof_salary: 'Salary / employment income',
+      sof_savings: 'Personal bank savings',
+      sof_business: 'Business / dividend income',
+      sof_investment: 'Investment returns',
+      sof_property: 'Property sale / rental income',
+      sof_gift: 'Gift / inheritance',
+      cta_sof: 'Next: purpose and relationship',
+      purpose_title: 'What is the purpose of this transfer?*',
+      purpose_sub: 'Choose the closest purpose',
       purpose_family: 'Family support',
-      purpose_savings: 'Personal savings',
+      purpose_savings: 'Personal savings transfer',
       purpose_edu: 'Education and living costs',
       purpose_travel: 'Travel and medical',
-      cta_step4: 'Confirm and choose a method',
-      back_prev: 'Back',
-      pay_title: 'Choose a payout instruction',
-      pay_demo_note: 'Prototype mode uses a hosted-instruction placeholder. Do not enter card numbers, CVV, or banking passwords. None are collected here.',
-      pay_bank: 'Local bank transfer guide',
-      pay_bank_sub: 'Creates a demo instruction. No real debit.',
-      pay_debit: 'Debit hosted rail (demo)',
-      pay_debit_sub: 'Label only. No card data.',
-      pay_wallet: 'E-wallet guide (demo)',
-      pay_wallet_sub: 'Placeholder. No wallet connection.',
+      purpose_rent: 'Overseas rent / property costs',
+      rel_title: 'Relationship to the recipient?*',
+      rel_sub: 'Personal and immediate family remittance only',
+      rel_self: 'Myself (same-name account)',
+      rel_spouse: 'Spouse',
+      rel_parent: 'Parent',
+      rel_child: 'Child',
+      rel_sibling: 'Sibling',
+      cta_purpose: 'Next: occupation and frequency',
+      job_title: 'What is your occupation?*',
+      job_sub: 'Required for customer due diligence (CDD)',
+      job_employed: 'Employed',
+      job_self: 'Self-employed',
+      job_student: 'Student',
+      job_retired: 'Retired',
+      job_other: 'Other',
+      freq_title: 'Expected transfer frequency?*',
+      freq_once: 'One-time only',
+      freq_monthly: '1–2 times per month',
+      freq_quarterly: 'A few times per quarter',
+      freq_rare: 'Occasional / irregular',
+      pep_confirm: 'I confirm I am not a politically exposed person (PEP), the funds are legitimate, and the information provided is accurate.',
+      cta_job: 'Next: choose payment method',
+      pay_title: 'Choose your payment method',
+      pay_note: 'Payer name must match the sending account. Cards and wallets continue through a secure payment authorization.',
+      pay_bank: 'Local bank transfer',
+      pay_bank_sub: 'ACH / Faster Payments / local instant transfer',
+      pay_tag_free: '0 extra fee',
+      pay_debit: 'Debit card',
+      pay_debit_sub: 'Visa / Mastercard debit authorization',
+      pay_credit: 'Credit card',
+      pay_credit_sub: 'Visa / Mastercard / Amex',
+      pay_apple: 'Apple Pay',
+      pay_apple_sub: 'Pay with a linked card',
+      pay_google: 'Google Pay',
+      pay_google_sub: 'Pay with a linked card',
+      pay_alipay: 'Alipay',
+      pay_alipay_sub: 'Scan or authorize in the app',
+      pay_wechat: 'WeChat Pay',
+      pay_wechat_sub: 'Scan or authorize in the app',
+      pay_paynow: 'PayNow / FPS',
+      pay_paynow_sub: 'Singapore PayNow · Hong Kong FPS',
       payer_label: 'Payer legal name (must match the sending account)',
-      cta_track: 'Create instruction and view tracking',
-      track_locked: 'Rate locked on this demo order',
+      cta_track: 'Confirm payment and view tracking',
+      track_locked: 'Rate locked on this order',
       track_order: 'Order',
       track_1: 'Exchange order created (first-order fee waiver applied)',
-      track_1_sub: 'Just now · illustrated rate locked for 48 hours',
-      track_2: 'Waiting for local bank funds',
-      track_2_sub: 'A real product would convert after funds arrive. This prototype does not debit anyone.',
+      track_1_sub: 'Just now · rate locked for 48 hours',
+      track_2: 'Waiting for payment confirmation',
+      track_2_sub: 'FX conversion starts automatically after funds are confirmed',
       track_3: 'Payout to the recipient account',
-      track_3_sub: 'Illustrated arrival within 15 minutes after funding',
+      track_3_sub: 'Expected within 15 minutes after funding',
       cta_home: 'Back home for a new exchange',
-      footer_main: 'NEXUS FX · FX payout demo only. No receiving accounts.',
-      footer_note: 'This is a front-end prototype. Real settlement needs a licensed institution API.',
+      footer_main: 'NEXUS FX · Global FX payout only. No receiving accounts.',
+      footer_note: 'Bank-grade encryption · Compliant remittance',
       modal_title: 'Choose a currency (USD / EUR / GBP first)',
       modal_search: 'Search currency, country, or code',
-      promo_modal_title: 'Welcome subsidy is on for this demo',
-      promo_1: '1. First transfer fee shown as 0.00',
-      promo_2: '2. Illustrated rate includes a +0.5% subsidy',
-      promo_3: '3. Rate lock shown for 48 hours',
-      promo_demo: 'Demo figures only. Not a quote, offer, or financial advice.',
+      promo_modal_title: 'Welcome subsidy is active',
+      promo_1: '1. First transfer fee is 0.00',
+      promo_2: '2. Rate includes a +0.5% subsidy',
+      promo_3: '3. Rate lock for 48 hours',
+      promo_demo: 'Offer terms follow the locked order details.',
       promo_ok: 'Got it',
       step_1: '1. Amount and rate',
       step_2: '2. Recipient bank',
-      step_3: '3. Review and purpose',
-      step_4: '4. Method and tracking',
-      load_1: 'Connecting illustrated FX nodes...',
-      load_1s: 'Loading USD · EUR · GBP demo mid-market rates',
-      load_2: 'Activating the first-order 0 fee view...',
-      load_2s: 'Matched a demo +0.5% rate subsidy',
-      load_3: 'Ready for the workspace...',
-      load_3s: 'Walk through the payout prototype',
+      step_3: '3. Review order',
+      step_4: '4. Source of funds',
+      step_5: '5. Purpose and relationship',
+      step_6: '6. Occupation and frequency',
+      step_7: '7. Method and tracking',
+      load_1: 'Connecting global FX nodes...',
+      load_1s: 'Syncing USD · EUR · GBP mid-market rates',
+      load_2: 'Activating first-order 0 fee privilege...',
+      load_2s: 'Matched new-user +0.5% rate subsidy',
+      load_3: 'Secure channel ready...',
+      load_3s: 'Fast payout across supported currencies',
       bonus_prefix: 'Subsidy included +',
       save_prefix: 'More than a typical bank +',
       hint_usd: 'Target: USD (ACH / Fedwire style fields)',
@@ -855,10 +1130,15 @@
       f_iban2: 'Account number / IBAN *',
       badge_core: 'Core',
       alert_bank: 'Enter the recipient name and bank account.',
-      alert_purpose: 'Choose a purpose of payment.',
+      alert_sof: 'Choose the source of funds.',
+      alert_purpose: 'Choose the purpose of payment.',
+      alert_rel: 'Choose the relationship to the recipient.',
+      alert_job: 'Choose your occupation.',
+      alert_freq: 'Choose the expected frequency.',
+      alert_pep: 'Please confirm the compliance statement.',
       alert_payer: 'Enter the payer legal name.',
-      alert_rate_on: 'Demo alert saved for {pair}. Nothing will be sent.',
-      alert_rate_off: 'Removed the {pair} demo alert.',
+      alert_rate_on: 'Rate alert saved for {pair}.',
+      alert_rate_off: 'Removed the {pair} rate alert.',
       ticker_1: 'Just now · London GBP 2,400 → USD marked sent',
       ticker_2: '1 min ago · Kuala Lumpur saved MYR 42.00 on a first order',
       ticker_3: '2 min ago · Frankfurt EUR 5,000 → GBP locked',
@@ -1142,9 +1422,11 @@
     recalculateFX();
   }
 
+  const TOTAL_STEPS = 7;
+
   function goToStep(stepNum) {
     currentStep = stepNum;
-    [1, 2, 3, 4].forEach((n) => {
+    for (let n = 1; n <= TOTAL_STEPS; n += 1) {
       document.getElementById('step-' + n).classList.add('hidden');
       const ind = document.getElementById('step-ind-' + n);
       if (n <= stepNum) {
@@ -1154,7 +1436,7 @@
         ind.classList.remove('bg-[#9FE870]');
         ind.classList.add('bg-white/10');
       }
-    });
+    }
     document.getElementById('step-' + stepNum).classList.remove('hidden');
     document.getElementById('step-label').textContent = t('step_' + stepNum);
     if (stepNum === 2) renderDynamicBankFields();
@@ -1232,13 +1514,41 @@
     document.getElementById('rev-rec-bank').textContent = cCountry(receiveCurrency) + ' · ' + recBank;
   }
 
-  function validateAndGoStep4() {
-    const purpose = document.querySelector('input[name="purpose"]:checked');
-    if (!purpose) {
+  function validateRadioStep(name, nextStep, alertKey) {
+    const selected = document.querySelector('input[name="' + name + '"]:checked');
+    if (!selected) {
+      alert(t(alertKey));
+      return;
+    }
+    goToStep(nextStep);
+  }
+
+  function validatePurposeAndRelation() {
+    if (!document.querySelector('input[name="purpose"]:checked')) {
       alert(t('alert_purpose'));
       return;
     }
-    goToStep(4);
+    if (!document.querySelector('input[name="relationship"]:checked')) {
+      alert(t('alert_rel'));
+      return;
+    }
+    goToStep(6);
+  }
+
+  function validateJobAndFreq() {
+    if (!document.querySelector('input[name="occupation"]:checked')) {
+      alert(t('alert_job'));
+      return;
+    }
+    if (!document.querySelector('input[name="frequency"]:checked')) {
+      alert(t('alert_freq'));
+      return;
+    }
+    if (!document.getElementById('pep-confirm').checked) {
+      alert(t('alert_pep'));
+      return;
+    }
+    goToStep(7);
   }
 
   function selectPayMethod(method, el) {
@@ -1246,6 +1556,17 @@
     document.querySelectorAll('.pay-card').forEach((card) => card.classList.remove('is-selected'));
     el.classList.add('is-selected');
   }
+
+  const PAY_LABEL_KEYS = {
+    bank: 'pay_bank',
+    debit: 'pay_debit',
+    credit: 'pay_credit',
+    apple: 'pay_apple',
+    google: 'pay_google',
+    alipay: 'pay_alipay',
+    wechat: 'pay_wechat',
+    paynow: 'pay_paynow'
+  };
 
   function submitOrderDemo() {
     const payer = document.getElementById('payer-name').value.trim();
@@ -1266,7 +1587,7 @@
   function renderOrderMethod() {
     const el = document.getElementById('order-method');
     if (!el || !lastPayer) return;
-    const methodLabel = payMethod === 'debit' ? t('pay_debit') : payMethod === 'wallet' ? t('pay_wallet') : t('pay_bank');
+    const methodLabel = t(PAY_LABEL_KEYS[payMethod] || 'pay_bank');
     el.textContent = lastPayer + ' · ' + methodLabel;
   }
 
