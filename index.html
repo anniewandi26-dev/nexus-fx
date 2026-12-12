@@ -130,6 +130,27 @@
       border-color: #9FE870;
       background: rgba(159, 232, 112, 0.08);
     }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(159, 232, 112, 0.14);
+      border: 1px solid rgba(159, 232, 112, 0.55);
+      color: #9FE870;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-back:hover {
+      background: rgba(159, 232, 112, 0.22);
+    }
+    .btn-back svg {
+      width: 18px;
+      height: 18px;
+    }
   </style>
 </head>
 <body>
@@ -477,8 +498,8 @@
 
     <!-- STEP 2 -->
     <section id="step-2" class="hidden px-5 pt-4 space-y-3">
-      <button type="button" onclick="goToStep(1)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+      <button type="button" onclick="goToStep(1)" class="btn-back">
+        <i data-lucide="arrow-left"></i>
         <span data-i18n="back_amount">返回修改金额</span>
       </button>
       <div class="rounded-2xl bg-[#0F172A] border border-white/10 p-4">
@@ -511,8 +532,8 @@
 
     <!-- STEP 3 核对 -->
     <section id="step-3" class="hidden px-5 pt-4 space-y-3">
-      <button type="button" onclick="goToStep(2)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+      <button type="button" onclick="goToStep(2)" class="btn-back">
+        <i data-lucide="arrow-left"></i>
         <span data-i18n="back_recipient">返回修改收款人</span>
       </button>
       <div class="font-bold" data-i18n="review_title">核对跨境换汇详情</div>
@@ -548,8 +569,8 @@
 
     <!-- STEP 4 资金来源 -->
     <section id="step-4" class="hidden px-5 pt-4 space-y-3">
-      <button type="button" onclick="goToStep(3)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+      <button type="button" onclick="goToStep(3)" class="btn-back">
+        <i data-lucide="arrow-left"></i>
         <span data-i18n="back_prev">返回上一步</span>
       </button>
       <div>
@@ -589,8 +610,8 @@
 
     <!-- STEP 5 用途与关系 -->
     <section id="step-5" class="hidden px-5 pt-4 space-y-3">
-      <button type="button" onclick="goToStep(4)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+      <button type="button" onclick="goToStep(4)" class="btn-back">
+        <i data-lucide="arrow-left"></i>
         <span data-i18n="back_prev">返回上一步</span>
       </button>
       <div>
@@ -653,8 +674,8 @@
 
     <!-- STEP 6 职业与频率 -->
     <section id="step-6" class="hidden px-5 pt-4 space-y-3">
-      <button type="button" onclick="goToStep(5)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+      <button type="button" onclick="goToStep(5)" class="btn-back">
+        <i data-lucide="arrow-left"></i>
         <span data-i18n="back_prev">返回上一步</span>
       </button>
       <div>
@@ -719,8 +740,8 @@
     <!-- STEP 7 付款与追踪 -->
     <section id="step-7" class="hidden px-5 pt-4 space-y-3">
       <div id="payment-selection-box" class="space-y-3">
-        <button type="button" onclick="goToStep(6)" class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
-          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <button type="button" onclick="goToStep(6)" class="btn-back">
+          <i data-lucide="arrow-left"></i>
           <span data-i18n="back_prev">返回上一步</span>
         </button>
         <div class="font-bold" data-i18n="pay_title">选择您的付款方式</div>
