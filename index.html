@@ -125,7 +125,8 @@
       margin-bottom: 8px;
     }
 
-    .pay-card.is-selected {
+    .pay-card.is-selected,
+    .speed-card.is-selected {
       border-color: #9FE870;
       background: rgba(159, 232, 112, 0.08);
     }
@@ -286,94 +287,158 @@
 
     <!-- STEP 1 -->
     <section id="step-1" class="px-5 pt-4 space-y-3">
+      <div class="rounded-2xl bg-[#9FE870]/10 border border-[#9FE870]/25 px-3.5 py-3 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-semibold text-[#9FE870]" data-i18n="free_left_title">免手续费额度</div>
+          <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="free_left_sub">新客前 3 笔换汇手续费全免</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div id="free-left-count" class="font-mono-num text-lg font-extrabold text-white">3/3</div>
+          <div class="text-[10px] text-slate-500" data-i18n="free_left_unit">剩余次数</div>
+        </div>
+      </div>
+
       <div>
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs text-slate-400" data-i18n="hot_title">热门目标货币（美金 · 欧元 · 英镑置顶）</span>
+          <span class="text-xs text-slate-400" data-i18n="hot_title">收款货币</span>
+          <button type="button" onclick="openCurrencyModal('receive')" class="text-xs text-[#9FE870] font-semibold cursor-pointer" data-i18n="all_currencies">全部货币 →</button>
         </div>
         <div id="quick-currency-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-        <button type="button" onclick="openCurrencyModal('receive')" class="mt-2 text-xs text-[#9FE870] font-semibold cursor-pointer" data-i18n="all_currencies">全部货币 →</button>
       </div>
 
-      <div class="rounded-2xl bg-[#0F172A] border border-white/10 p-4">
-        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-          <span data-i18n="you_send">您支付的金额</span>
-          <span data-i18n="quick_fx">支持快捷换汇</span>
+      <div class="rounded-2xl bg-[#0F172A] border border-white/10 overflow-hidden">
+        <div class="p-4 border-b border-white/5">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+            <span data-i18n="you_send">您支付</span>
+            <span id="balance-hint" class="text-slate-500" data-i18n="balance_hint">从本地银行账户扣款</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openCurrencyModal('send')" class="shrink-0 flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+              <span id="send-flag" class="text-xl leading-none">🇺🇸</span>
+              <span id="send-code" class="font-bold text-sm">USD</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+            <input id="send-amount" type="number" inputmode="decimal" min="0" step="0.01" value="1000" oninput="onSendAmountInput()" class="flex-1 min-w-0 bg-transparent text-right font-mono-num text-3xl font-extrabold outline-none w-full" />
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button type="button" onclick="setSendAmount(100)" class="amt-chip flex-1 py-1.5 rounded-lg bg-white/5 text-xs text-slate-300 cursor-pointer">100</button>
+            <button type="button" onclick="setSendAmount(500)" class="amt-chip flex-1 py-1.5 rounded-lg bg-white/5 text-xs text-slate-300 cursor-pointer">500</button>
+            <button type="button" onclick="setSendAmount(1000)" class="amt-chip flex-1 py-1.5 rounded-lg bg-[#9FE870]/15 text-xs text-[#9FE870] font-bold cursor-pointer">1,000</button>
+            <button type="button" onclick="setSendAmount(5000)" class="amt-chip flex-1 py-1.5 rounded-lg bg-white/5 text-xs text-slate-300 cursor-pointer">5,000</button>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="openCurrencyModal('send')" class="shrink-0 flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
-            <span id="send-flag" class="text-xl leading-none">🇺🇸</span>
-            <span id="send-code" class="font-bold text-sm">USD</span>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+
+        <div class="relative flex justify-center -my-4 z-10">
+          <button type="button" onclick="swapCurrencies()" class="w-9 h-9 rounded-full bg-[#162033] border border-white/15 flex items-center justify-center cursor-pointer shadow-lg" aria-label="swap">
+            <i data-lucide="arrow-up-down" class="w-4 h-4 text-[#9FE870]"></i>
           </button>
-          <input id="send-amount" type="number" inputmode="decimal" min="0" step="0.01" value="1000" oninput="recalculateFX()" class="flex-1 min-w-0 bg-transparent text-right font-mono-num text-3xl font-extrabold outline-none w-full" />
         </div>
-        <div class="flex gap-2 mt-3">
-          <button type="button" onclick="setSendAmount(100)" class="amt-chip flex-1 py-1.5 rounded-lg bg-white/5 text-xs text-slate-300 cursor-pointer">100</button>
-          <button type="button" onclick="setSendAmount(500)" class="amt-chip flex-1 py-1.5 rounded-lg bg-white/5 text-xs text-slate-300 cursor-pointer">500</button>
-          <button type="button" onclick="setSendAmount(1000)" class="amt-chip flex-1 py-1.5 rounded-lg bg-[#9FE870]/15 text-xs text-[#9FE870] font-bold cursor-pointer">1,000</button>
-          <button type="button" onclick="setSendAmount(5000)" class="amt-chip flex-1 py-1.5 rounded-lg bg-white/5 text-xs text-slate-300 cursor-pointer">5,000</button>
-        </div>
-      </div>
 
-      <div class="flex items-center justify-center -my-1">
-        <button type="button" onclick="swapCurrencies()" class="w-10 h-10 rounded-full bg-[#162033] border border-white/10 flex items-center justify-center cursor-pointer" aria-label="swap">
-          <i data-lucide="arrow-up-down" class="w-4 h-4 text-[#9FE870]"></i>
-        </button>
+        <div class="p-4 pt-6">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+            <span data-i18n="recipient_gets">收款人到账</span>
+            <span id="bonus-saved-badge" class="text-amber-300">已含补贴 +4.60 EUR</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openCurrencyModal('receive')" class="shrink-0 flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+              <span id="receive-flag" class="text-xl leading-none">🇪🇺</span>
+              <span id="receive-code" class="font-bold text-sm">EUR</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+            <input id="receive-amount" type="number" inputmode="decimal" min="0" step="0.01" value="924.60" oninput="onReceiveAmountInput()" class="flex-1 min-w-0 bg-transparent text-right font-mono-num text-3xl font-extrabold text-[#9FE870] outline-none w-full" />
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2" data-i18n="receive_edit_hint">也可直接输入希望到账金额，系统自动反推支付金额</p>
+        </div>
       </div>
 
       <div class="rounded-2xl bg-[#0F172A] border border-white/10 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2 text-xs text-slate-400">
-            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
-            <span data-i18n="std_fee">标准换汇手续费</span>
-          </div>
-          <div class="text-right">
-            <div id="original-fee" class="text-xs text-slate-500 line-through font-mono-num">12.00 USD</div>
-            <div class="text-[#9FE870] font-bold text-sm font-mono-num">0.00 <span class="font-sans font-semibold text-xs" data-i18n="fee_waived">(前3笔全免)</span></div>
-          </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-400" data-i18n="summary_send">汇出金额</span>
+          <span id="summary-send" class="font-mono-num font-semibold">1,000.00 USD</span>
         </div>
-        <div class="rounded-xl bg-[#9FE870]/10 border border-[#9FE870]/20 px-3 py-2.5">
-          <div class="flex items-center gap-2 text-xs text-[#9FE870] font-semibold">
-            <i data-lucide="zap" class="w-3.5 h-3.5 shrink-0"></i>
-            <span data-i18n="locked_rate_label">优惠锁定汇率 (+0.5%补贴)</span>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-400" data-i18n="std_fee">手续费</span>
+          <span class="text-right">
+            <span id="original-fee" class="text-xs text-slate-500 line-through font-mono-num mr-1.5">12.00 USD</span>
+            <span id="actual-fee" class="font-mono-num font-semibold text-[#9FE870]">0.00 USD</span>
+          </span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-400" data-i18n="locked_rate_label">锁定汇率</span>
+          <span id="live-rate-text" class="font-mono-num text-xs font-semibold">1 USD = 0.9246 EUR</span>
+        </div>
+        <div class="flex items-center justify-between text-sm pt-2 border-t border-white/5">
+          <span class="text-slate-400" data-i18n="summary_total">您需支付总额</span>
+          <span id="summary-total" class="font-mono-num font-extrabold text-white">1,000.00 USD</span>
+        </div>
+        <div class="rounded-xl bg-white/[0.03] border border-white/5 px-3 py-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-xs text-slate-300">
+            <i data-lucide="timer" class="w-3.5 h-3.5 text-[#9FE870]"></i>
+            <span data-i18n="rate_lock_left">汇率保障剩余</span>
           </div>
-          <div id="live-rate-text" class="font-mono-num text-sm font-bold text-white mt-1.5">1 USD = 0.9246 EUR</div>
+          <span id="rate-lock-countdown" class="font-mono-num text-xs font-bold text-[#9FE870]">47:59:42</span>
         </div>
       </div>
 
-      <div class="rounded-2xl bg-gradient-to-br from-[#132033] to-[#0F172A] border border-white/10 p-4">
-        <div class="text-[11px] text-slate-400 mb-2" data-i18n="recipient_gets">收款人实际到账</div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="openCurrencyModal('receive')" class="shrink-0 flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
-            <span id="receive-flag" class="text-xl leading-none">🇪🇺</span>
-            <span id="receive-code" class="font-bold text-sm">EUR</span>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+      <div>
+        <div class="text-xs text-slate-400 mb-2" data-i18n="speed_title">到账速度</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="speed-express" onclick="setTransferSpeed('express')" class="speed-card is-selected text-left p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+            <div class="flex items-center gap-1.5 text-sm font-semibold">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-[#9FE870]"></i>
+              <span data-i18n="speed_express">极速到账</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1" data-i18n="speed_express_sub">约 15 分钟内</div>
+            <div class="text-[10px] text-[#9FE870] mt-1.5 font-semibold" data-i18n="speed_express_fee">前 3 笔不加价</div>
           </button>
-          <input id="receive-amount" type="text" readonly value="924.60" class="flex-1 min-w-0 bg-transparent text-right font-mono-num text-3xl font-extrabold text-[#9FE870] outline-none" />
+          <button type="button" id="speed-standard" onclick="setTransferSpeed('standard')" class="speed-card text-left p-3 rounded-xl bg-[#0F172A] border border-white/10 cursor-pointer">
+            <div class="flex items-center gap-1.5 text-sm font-semibold">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+              <span data-i18n="speed_standard">标准到账</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1" data-i18n="speed_standard_sub">1–2 个工作日</div>
+            <div class="text-[10px] text-slate-500 mt-1.5" data-i18n="speed_standard_fee">手续费更低</div>
+          </button>
         </div>
-        <div class="mt-3 flex items-center justify-between gap-2">
-          <span id="bonus-saved-badge" class="text-[11px] px-2 py-1 rounded-full bg-amber-400/15 text-amber-300 font-medium">已含补贴多得 +4.60 EUR</span>
-          <span class="text-[11px] text-slate-500" data-i18n="lock_48">汇率已锁定 48h</span>
-        </div>
-        <div class="mt-2 text-[11px] text-emerald-300/90" data-i18n="eta">预计到账：今天 15 分钟内</div>
       </div>
 
       <div class="rounded-2xl bg-[#0F172A] border border-white/10 p-4">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-sm font-semibold" data-i18n="compare_title">全网实时比价（多省多少钱）</span>
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#9FE870]/15 flex items-center justify-center shrink-0">
+            <i data-lucide="landmark" class="w-4 h-4 text-[#9FE870]"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-semibold" data-i18n="delivery_title">到账方式：银行账户</div>
+            <div id="delivery-eta" class="text-xs text-emerald-300 mt-1">预计今天 15 分钟内到账</div>
+            <div class="text-[11px] text-slate-500 mt-1" data-i18n="delivery_sub">仅支持本人或直系亲属名下银行卡直汇，不提供第三方收款账户</div>
+          </div>
         </div>
-        <div id="bank-save-pill" class="inline-flex mb-3 px-2.5 py-1 rounded-full bg-emerald-400/10 text-emerald-300 text-[11px] font-semibold">比传统银行多到账 +36.80 EUR</div>
-        <div class="space-y-2.5">
+      </div>
+
+      <div>
+        <div class="text-xs text-slate-400 mb-2" data-i18n="recent_title">常用收款人</div>
+        <div id="recent-recipients" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <div class="rounded-2xl bg-[#0F172A] border border-white/10 overflow-hidden">
+        <button type="button" onclick="toggleComparePanel()" class="w-full px-4 py-3 flex items-center justify-between cursor-pointer">
+          <div class="text-left">
+            <div class="text-sm font-semibold" data-i18n="compare_title">对比传统银行</div>
+            <div id="bank-save-pill" class="text-[11px] text-emerald-300 mt-0.5">预计多到账 +36.80 EUR</div>
+          </div>
+          <i id="compare-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500"></i>
+        </button>
+        <div id="compare-panel" class="hidden px-4 pb-4 space-y-2.5 border-t border-white/5 pt-3">
           <div>
             <div class="flex justify-between text-[11px] mb-1">
-              <span class="text-[#9FE870] font-semibold" data-i18n="comp_nexus">NEXUS FX（本平台前3笔特惠）</span>
+              <span class="text-[#9FE870] font-semibold" data-i18n="comp_nexus">NEXUS FX</span>
               <span id="comp-nexus-val" class="font-mono-num font-bold">924.60 EUR</span>
             </div>
             <div class="h-2 rounded-full bg-white/5 overflow-hidden"><div class="h-full w-full bg-[#9FE870] rounded-full"></div></div>
           </div>
           <div>
             <div class="flex justify-between text-[11px] mb-1 text-slate-400">
-              <span data-i18n="comp_bank">传统国际电汇 / 商业银行</span>
+              <span data-i18n="comp_bank">传统国际电汇</span>
               <span id="comp-bank-val" class="font-mono-num">887.80 EUR</span>
             </div>
             <div class="h-2 rounded-full bg-white/5 overflow-hidden"><div id="comp-bank-bar" class="h-full bg-slate-500 rounded-full" style="width:96%"></div></div>
@@ -381,21 +446,26 @@
         </div>
       </div>
 
-      <div class="rounded-2xl bg-[#0F172A] border border-white/10 p-4">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-sm font-semibold" data-i18n="chart_title">近 7 日中间市场汇率走势</span>
-          <span id="chart-last" class="font-mono-num text-[11px] text-[#9FE870]"></span>
-        </div>
-        <div id="rate-chart"></div>
-        <p class="text-[11px] text-slate-400 mt-2" data-i18n="chart_caption">当前处于近 7 天高位区间，适合立即兑换</p>
-        <button type="button" id="rate-alert-btn" onclick="toggleRateAlert()" class="mt-3 w-full py-2.5 rounded-xl border border-white/10 text-xs font-semibold text-slate-300 flex items-center justify-center gap-2 cursor-pointer">
-          <i data-lucide="bell" class="w-3.5 h-3.5"></i>
-          <span data-i18n="rate_alert">汇率提醒</span>
+      <div class="rounded-2xl bg-[#0F172A] border border-white/10 overflow-hidden">
+        <button type="button" onclick="toggleChartPanel()" class="w-full px-4 py-3 flex items-center justify-between cursor-pointer">
+          <div class="text-left">
+            <div class="text-sm font-semibold" data-i18n="chart_title">近 7 日汇率走势</div>
+            <div class="text-[11px] text-slate-400 mt-0.5"><span data-i18n="chart_now">当前</span> <span id="chart-last" class="font-mono-num text-[#9FE870]"></span></div>
+          </div>
+          <i id="chart-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500"></i>
         </button>
+        <div id="chart-panel" class="hidden px-4 pb-4 border-t border-white/5 pt-3">
+          <div id="rate-chart"></div>
+          <p class="text-[11px] text-slate-400 mt-2" data-i18n="chart_caption">当前处于近 7 天高位区间，适合立即兑换</p>
+          <button type="button" id="rate-alert-btn" onclick="toggleRateAlert()" class="mt-3 w-full py-2.5 rounded-xl border border-white/10 text-xs font-semibold text-slate-300 flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+            <span data-i18n="rate_alert">设置汇率提醒</span>
+          </button>
+        </div>
       </div>
 
       <button type="button" onclick="goToStep(2)" class="w-full py-4 rounded-2xl bg-[#9FE870] text-[#070B14] font-extrabold cursor-pointer">
-        <span data-i18n="cta_step2">继续填写收款银行信息</span>
+        <span data-i18n="cta_step2">继续 · 填写收款人</span>
       </button>
     </section>
 
@@ -812,23 +882,46 @@
       banner_promo: '前 3 笔免手续费 + 汇率额外 +0.5%',
       banner_sub: '点击查看新客补贴说明',
       step_hint: '纯换汇打款 · 不设收款账户',
-      hot_title: '热门目标货币（美金 · 欧元 · 英镑置顶）',
+      hot_title: '收款货币',
       all_currencies: '全部货币 →',
-      you_send: '您支付的金额',
+      you_send: '您支付',
+      balance_hint: '从本地银行账户扣款',
       quick_fx: '支持快捷换汇',
-      std_fee: '标准换汇手续费',
+      std_fee: '手续费',
       fee_waived: '(前3笔全免)',
-      locked_rate_label: '优惠锁定汇率 (+0.5%补贴)',
-      recipient_gets: '收款人实际到账',
+      locked_rate_label: '锁定汇率',
+      recipient_gets: '收款人到账',
+      receive_edit_hint: '也可直接输入希望到账金额，系统自动反推支付金额',
+      free_left_title: '免手续费额度',
+      free_left_sub: '新客前 3 笔换汇手续费全免',
+      free_left_unit: '剩余次数',
+      summary_send: '汇出金额',
+      summary_total: '您需支付总额',
+      rate_lock_left: '汇率保障剩余',
+      speed_title: '到账速度',
+      speed_express: '极速到账',
+      speed_express_sub: '约 15 分钟内',
+      speed_express_fee: '前 3 笔不加价',
+      speed_standard: '标准到账',
+      speed_standard_sub: '1–2 个工作日',
+      speed_standard_fee: '手续费更低',
+      delivery_title: '到账方式：银行账户',
+      delivery_sub: '仅支持本人或直系亲属名下银行卡直汇，不提供第三方收款账户',
+      eta_express: '预计今天 15 分钟内到账',
+      eta_standard: '预计 1–2 个工作日到账',
+      recent_title: '常用收款人',
+      recent_new: '+ 新收款人',
+      recent_new_sub: '手动填写资料',
       lock_48: '汇率已锁定 48h',
       eta: '预计到账：今天 15 分钟内',
-      compare_title: '全网实时比价（多省多少钱）',
-      comp_nexus: 'NEXUS FX（本平台前3笔特惠）',
-      comp_bank: '传统国际电汇 / 商业银行',
-      chart_title: '近 7 日中间市场汇率走势',
+      compare_title: '对比传统银行',
+      comp_nexus: 'NEXUS FX',
+      comp_bank: '传统国际电汇',
+      chart_title: '近 7 日汇率走势',
+      chart_now: '当前',
       chart_caption: '当前处于近 7 天高位区间，适合立即兑换',
-      rate_alert: '汇率提醒',
-      cta_step2: '继续填写收款银行信息',
+      rate_alert: '设置汇率提醒',
+      cta_step2: '继续 · 填写收款人',
       back_amount: '返回修改金额',
       bank_title: '收款人银行账户信息',
       compliance: '合规说明：本平台仅提供跨境货币兑换与直汇服务（不提供多币种收款账号），请填写本人或直系亲属名下真实银行账户。',
@@ -936,8 +1029,8 @@
       load_2s: '已自动匹配新客 +0.5% 汇率补贴券',
       load_3: '安全通道加密完成，即将进入工作台...',
       load_3s: '支持全球货币列表内的极速直汇流程',
-      bonus_prefix: '已含补贴多得 +',
-      save_prefix: '比传统银行多到账 +',
+      bonus_prefix: '已含补贴 +',
+      save_prefix: '预计多到账 +',
       hint_usd: '目标货币：USD（美国 ACH / Fedwire 本地清算标准）',
       hint_eur: '目标货币：EUR（欧洲 SEPA 即时清算标准）',
       hint_gbp: '目标货币：GBP（英国 Faster Payments 极速清算）',
@@ -987,23 +1080,46 @@
       banner_promo: 'First 3 Transfers Free + Extra 0.5% FX Rate Boost',
       banner_sub: 'Tap to view the welcome subsidy',
       step_hint: 'FX payout only · no receiving account',
-      hot_title: 'Popular targets (USD · EUR · GBP first)',
+      hot_title: 'Receive currency',
       all_currencies: 'All currencies →',
       you_send: 'You send',
+      balance_hint: 'Debited from your local bank',
       quick_fx: 'Quick amounts',
-      std_fee: 'Standard FX fee',
+      std_fee: 'Fee',
       fee_waived: '(first 3 free)',
-      locked_rate_label: 'Locked rate (+0.5% subsidy)',
+      locked_rate_label: 'Guaranteed rate',
       recipient_gets: 'Recipient gets',
+      receive_edit_hint: 'Or type the amount they should receive — we calculate what you send',
+      free_left_title: 'Fee-free transfers',
+      free_left_sub: 'First 3 transfers have zero fees',
+      free_left_unit: 'Remaining',
+      summary_send: 'Transfer amount',
+      summary_total: 'Total you pay',
+      rate_lock_left: 'Rate guarantee left',
+      speed_title: 'Delivery speed',
+      speed_express: 'Express',
+      speed_express_sub: 'About 15 minutes',
+      speed_express_fee: 'No extra fee for first 3',
+      speed_standard: 'Standard',
+      speed_standard_sub: '1–2 business days',
+      speed_standard_fee: 'Lower fee',
+      delivery_title: 'Delivery: bank account',
+      delivery_sub: 'Bank payout to your own account or an immediate family member only',
+      eta_express: 'Should arrive within 15 minutes today',
+      eta_standard: 'Should arrive in 1–2 business days',
+      recent_title: 'Recent recipients',
+      recent_new: '+ New recipient',
+      recent_new_sub: 'Enter details manually',
       lock_48: 'Rate locked 48h',
       eta: 'ETA: within 15 minutes today',
-      compare_title: 'Live comparison',
-      comp_nexus: 'NEXUS FX (first 3 transfers)',
+      compare_title: 'Compare with banks',
+      comp_nexus: 'NEXUS FX',
       comp_bank: 'Traditional bank wire',
-      chart_title: '7-day mid-market trend',
+      chart_title: '7-day rate trend',
+      chart_now: 'Now',
       chart_caption: 'Currently near the 7-day high. Good window to exchange.',
-      rate_alert: 'Rate alert',
-      cta_step2: 'Continue to recipient bank',
+      rate_alert: 'Set a rate alert',
+      cta_step2: 'Continue · Add recipient',
       back_amount: 'Back to amount',
       bank_title: 'Recipient bank details',
       compliance: 'This platform provides FX conversion and direct payout only. Enter a real bank account in your own name or an immediate family member’s name.',
@@ -1112,7 +1228,7 @@
       load_3: 'Secure channel ready...',
       load_3s: 'Fast payout across supported currencies',
       bonus_prefix: 'Subsidy included +',
-      save_prefix: 'More than a typical bank +',
+      save_prefix: 'Estimated extra +',
       hint_usd: 'Target: USD (ACH / Fedwire style fields)',
       hint_eur: 'Target: EUR (SEPA style fields)',
       hint_gbp: 'Target: GBP (Faster Payments style fields)',
@@ -1152,9 +1268,21 @@
   let isEnglish = false;
   let currentStep = 1;
   let countdownStarted = false;
+  let rateLockStarted = false;
   let payMethod = 'bank';
   let lastPayer = '';
   let mainReady = false;
+  let editingReceive = false;
+  let transferSpeed = 'express';
+  let freeTransfersLeft = 3;
+  let compareOpen = false;
+  let chartOpen = false;
+
+  const RECENT_RECIPIENTS = [
+    { id: 'r1', name: 'John Doe', email: 'john@example.com', code: 'EUR', bankMain: 'DE89370400440532013000', bankExtra: 'COBADEFFXXX', relation: 'self' },
+    { id: 'r2', name: 'Li Wei', email: 'liwei@email.com', code: 'GBP', bankMain: '12345678', bankExtra: '20-00-00', relation: 'parent' },
+    { id: 'r3', name: 'Amy Tan', email: 'amy@email.com', code: 'SGD', bankMain: '1234567890', bankExtra: 'DBS Bank', relation: 'spouse' }
+  ];
 
   function t(key) {
     const pack = isEnglish ? I18N.en : I18N.zh;
@@ -1178,6 +1306,7 @@
     if (mainReady) {
       renderTicker();
       renderQuickCurrencyBar();
+      if (document.getElementById('recent-recipients')) renderRecentRecipients();
       recalculateFX();
       renderOrderMethod();
       if (currentStep === 2) renderDynamicBankFields();
@@ -1248,9 +1377,84 @@
     mainReady = true;
     renderTicker();
     renderQuickCurrencyBar();
+    renderRecentRecipients();
     recalculateFX();
     startPromoCountdown();
+    startRateLockCountdown();
     if (window.lucide) lucide.createIcons();
+  }
+
+  function renderRecentRecipients() {
+    const box = document.getElementById('recent-recipients');
+    if (!box) return;
+    box.innerHTML = RECENT_RECIPIENTS.map((r) => {
+      const c = CURRENCIES.find((x) => x.code === r.code) || CURRENCIES[1];
+      return '<button type="button" onclick="useRecentRecipient(\'' + r.id + '\')" class="shrink-0 min-w-[148px] p-3 rounded-xl bg-[#0F172A] border border-white/10 text-left cursor-pointer hover:border-white/25">' +
+        '<div class="flex items-center gap-2"><span class="text-lg">' + c.flag + '</span><span class="text-sm font-bold truncate">' + r.name + '</span></div>' +
+        '<div class="text-[11px] text-slate-400 mt-1">' + c.code + ' · ••••' + r.bankMain.slice(-4) + '</div>' +
+        '</button>';
+    }).join('') +
+      '<button type="button" onclick="goToStep(2)" class="shrink-0 min-w-[120px] p-3 rounded-xl border border-dashed border-white/15 text-left cursor-pointer text-slate-400">' +
+      '<div class="text-sm font-semibold text-[#9FE870]">' + t('recent_new') + '</div>' +
+      '<div class="text-[11px] mt-1">' + t('recent_new_sub') + '</div></button>';
+  }
+
+  function useRecentRecipient(id) {
+    const r = RECENT_RECIPIENTS.find((x) => x.id === id);
+    if (!r) return;
+    const found = CURRENCIES.find((c) => c.code === r.code);
+    if (found) {
+      if (found.code === sendCurrency.code) sendCurrency = receiveCurrency;
+      receiveCurrency = found;
+    }
+    renderQuickCurrencyBar();
+    recalculateFX();
+    goToStep(2);
+    document.getElementById('rec-name').value = r.name;
+    document.getElementById('rec-email').value = r.email;
+    renderDynamicBankFields();
+    const main = document.getElementById('rec-bank-main');
+    const extra = document.getElementById('rec-bank-extra');
+    if (main) main.value = r.bankMain;
+    if (extra) extra.value = r.bankExtra;
+  }
+
+  function setTransferSpeed(speed) {
+    transferSpeed = speed;
+    document.querySelectorAll('.speed-card').forEach((el) => el.classList.remove('is-selected'));
+    const active = document.getElementById(speed === 'express' ? 'speed-express' : 'speed-standard');
+    if (active) active.classList.add('is-selected');
+    recalculateFX();
+  }
+
+  function toggleComparePanel() {
+    compareOpen = !compareOpen;
+    document.getElementById('compare-panel').classList.toggle('hidden', !compareOpen);
+    const chevron = document.getElementById('compare-chevron');
+    if (chevron) chevron.style.transform = compareOpen ? 'rotate(180deg)' : '';
+  }
+
+  function toggleChartPanel() {
+    chartOpen = !chartOpen;
+    document.getElementById('chart-panel').classList.toggle('hidden', !chartOpen);
+    const chevron = document.getElementById('chart-chevron');
+    if (chevron) chevron.style.transform = chartOpen ? 'rotate(180deg)' : '';
+    if (chartOpen) recalculateFX();
+  }
+
+  function startRateLockCountdown() {
+    if (rateLockStarted) return;
+    rateLockStarted = true;
+    let seconds = 48 * 3600 - 18;
+    const el = document.getElementById('rate-lock-countdown');
+    setInterval(() => {
+      if (!el || seconds <= 0) return;
+      seconds -= 1;
+      const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      el.textContent = h + ':' + m + ':' + s;
+    }, 1000);
   }
 
   function renderQuickCurrencyBar() {
@@ -1277,6 +1481,7 @@
   }
 
   function swapCurrencies() {
+    editingReceive = false;
     const temp = sendCurrency;
     sendCurrency = receiveCurrency;
     receiveCurrency = temp;
@@ -1301,6 +1506,7 @@
   }
 
   function setSendAmount(n) {
+    editingReceive = false;
     document.getElementById('send-amount').value = String(n);
     document.querySelectorAll('.amt-chip').forEach((btn) => {
       const on = btn.textContent.replace(/,/g, '') === String(n);
@@ -1309,8 +1515,17 @@
     recalculateFX();
   }
 
+  function onSendAmountInput() {
+    editingReceive = false;
+    recalculateFX();
+  }
+
+  function onReceiveAmountInput() {
+    editingReceive = true;
+    recalculateFX();
+  }
+
   function recalculateFX() {
-    const amount = parseFloat(document.getElementById('send-amount').value) || 0;
     document.getElementById('send-flag').textContent = sendCurrency.flag;
     document.getElementById('send-code').textContent = sendCurrency.code;
     document.getElementById('receive-flag').textContent = receiveCurrency.flag;
@@ -1318,28 +1533,60 @@
 
     const baseRate = receiveCurrency.rateFromUSD / sendCurrency.rateFromUSD;
     const boostedRate = baseRate * 1.005;
-    const standardFee = Math.max(amount * 0.012, amount > 0 ? 3.5 : 0);
-    const receivedVal = amount * boostedRate;
+    const sendDecimals = moneyDecimals(sendCurrency.code);
+    const decimals = moneyDecimals(receiveCurrency.code);
+    const rateDecimals = baseRate >= 10 ? 2 : 4;
+
+    let amount = parseFloat(document.getElementById('send-amount').value) || 0;
+    let receivedVal = 0;
+
+    if (editingReceive) {
+      receivedVal = parseFloat(document.getElementById('receive-amount').value) || 0;
+      amount = boostedRate > 0 ? receivedVal / boostedRate : 0;
+      document.getElementById('send-amount').value = amount ? String(roundTo(amount, sendDecimals)) : '';
+    } else {
+      receivedVal = amount * boostedRate;
+      const receiveInput = document.getElementById('receive-amount');
+      if (document.activeElement !== receiveInput) {
+        receiveInput.value = amount ? String(roundTo(receivedVal, decimals)) : '';
+      }
+    }
+
+    const feeRate = transferSpeed === 'express' ? 0.012 : 0.008;
+    const minFee = transferSpeed === 'express' ? 3.5 : 2.5;
+    const standardFee = Math.max(amount * feeRate, amount > 0 ? minFee : 0);
+    const waived = freeTransfersLeft > 0;
+    const actualFee = waived ? 0 : standardFee;
+    const totalPay = amount + actualFee;
     const baseReceivedVal = amount * baseRate;
     const extraBonusVal = receivedVal - baseReceivedVal;
     const bankReceivedVal = amount * baseRate * 0.965;
     const totalSavedVsBank = receivedVal - bankReceivedVal;
-    const decimals = moneyDecimals(receiveCurrency.code);
-    const rateDecimals = baseRate >= 10 ? 2 : 4;
 
+    document.getElementById('free-left-count').textContent = freeTransfersLeft + '/3';
     document.getElementById('original-fee').textContent = formatAmt(standardFee, 2) + ' ' + sendCurrency.code;
+    document.getElementById('original-fee').classList.toggle('hidden', !waived);
+    document.getElementById('actual-fee').textContent = formatAmt(actualFee, 2) + ' ' + sendCurrency.code;
+    document.getElementById('actual-fee').className = 'font-mono-num font-semibold ' + (waived ? 'text-[#9FE870]' : 'text-white');
     document.getElementById('live-rate-text').textContent = '1 ' + sendCurrency.code + ' = ' + formatAmt(boostedRate, rateDecimals) + ' ' + receiveCurrency.code;
-    document.getElementById('receive-amount').value = formatAmt(receivedVal, decimals);
-    document.getElementById('bonus-saved-badge').textContent = t('bonus_prefix') + formatAmt(extraBonusVal, decimals) + ' ' + receiveCurrency.code;
+    document.getElementById('summary-send').textContent = formatAmt(amount, sendDecimals) + ' ' + sendCurrency.code;
+    document.getElementById('summary-total').textContent = formatAmt(totalPay, sendDecimals) + ' ' + sendCurrency.code;
+    document.getElementById('bonus-saved-badge').textContent = t('bonus_prefix') + formatAmt(Math.max(0, extraBonusVal), decimals) + ' ' + receiveCurrency.code;
     document.getElementById('comp-nexus-val').textContent = formatAmt(receivedVal, decimals) + ' ' + receiveCurrency.code;
     document.getElementById('comp-bank-val').textContent = formatAmt(Math.max(0, bankReceivedVal), decimals) + ' ' + receiveCurrency.code;
     document.getElementById('bank-save-pill').textContent = t('save_prefix') + formatAmt(Math.max(0, totalSavedVsBank), decimals) + ' ' + receiveCurrency.code;
+
+    const etaEl = document.getElementById('delivery-eta');
+    if (etaEl) {
+      etaEl.textContent = transferSpeed === 'express' ? t('eta_express') : t('eta_standard');
+    }
+
     const bar = document.getElementById('comp-bank-bar');
     if (bar) {
       const ratio = receivedVal > 0 ? Math.max(8, Math.min(100, (bankReceivedVal / receivedVal) * 100)) : 0;
       bar.style.width = ratio + '%';
     }
-    renderRateChart(baseRate);
+    if (chartOpen || document.getElementById('rate-chart')) renderRateChart(baseRate);
   }
 
   function renderRateChart(baseRate) {
@@ -1577,6 +1824,7 @@
     const n = Math.floor(100000 + Math.random() * 900000);
     document.getElementById('order-no').textContent = '#NX-' + n;
     lastPayer = payer;
+    if (freeTransfersLeft > 0) freeTransfersLeft -= 1;
     renderOrderMethod();
     document.getElementById('payment-selection-box').classList.add('hidden');
     document.getElementById('order-tracker-box').classList.remove('hidden');
