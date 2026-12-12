@@ -274,11 +274,13 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
+        <button type="button" onclick="openLoanScreen()" class="px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[10px] font-bold cursor-pointer" data-i18n="header_loan">贷款</button>
         <span class="px-2 py-1 rounded-full bg-[#9FE870]/15 text-[#9FE870] text-[10px] font-bold" data-i18n="header_promo">3笔0费</span>
         <button type="button" onclick="toggleLanguage()" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-300 cursor-pointer">EN / 中文</button>
       </div>
     </header>
 
+    <div id="fx-workspace">
     <button type="button" onclick="showPromoModal()" class="mx-5 mt-4 rounded-2xl p-3.5 bg-gradient-to-r from-[#162238] to-[#10192b] border border-[#9FE870]/25 flex items-center justify-between text-left cursor-pointer">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-[#9FE870] text-[#070B14] font-extrabold text-xs flex items-center justify-center">VIP</div>
@@ -288,6 +290,19 @@
         </div>
       </div>
       <div id="promo-countdown" class="font-mono-num text-amber-300 font-bold text-sm">01:59:42</div>
+    </button>
+
+    <button type="button" onclick="openLoanScreen()" class="mx-5 mt-3 rounded-2xl p-3.5 bg-[#0F172A] border border-amber-300/25 flex items-center justify-between text-left cursor-pointer">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400/15 text-amber-200 flex items-center justify-center">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="text-sm font-bold text-white" data-i18n="loan_card_title">换汇备用金贷款</div>
+          <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="loan_card_sub">最高余额 USD 20,000 · 按月还款试算</div>
+        </div>
+      </div>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-amber-200"></i>
     </button>
 
     <div class="px-5 pt-4">
@@ -826,6 +841,94 @@
       <p class="text-[11px] text-slate-500 leading-relaxed" data-i18n="footer_main">NEXUS FX · International Remittance</p>
       <p class="text-[11px] text-slate-600 mt-1 leading-relaxed" data-i18n="footer_note">Secure cross-border FX · Direct bank payout</p>
     </footer>
+    </div>
+
+    <!-- 贷款试算 -->
+    <section id="screen-loan" class="hidden flex-1 flex flex-col px-5 pt-4 pb-10 space-y-3">
+      <button type="button" onclick="closeLoanScreen()" class="btn-back">
+        <i data-lucide="arrow-left"></i>
+        <span data-i18n="loan_back">返回换汇</span>
+      </button>
+
+      <div>
+        <h2 class="text-lg font-extrabold" data-i18n="loan_title">换汇备用金贷款</h2>
+        <p class="text-xs text-slate-400 mt-1" data-i18n="loan_desc">用于换汇周转的短期借款试算。最高贷款余额 USD 20,000。</p>
+      </div>
+
+      <div class="rounded-2xl bg-amber-400/10 border border-amber-300/25 px-3.5 py-3 flex items-center justify-between">
+        <div>
+          <div class="text-xs text-amber-200 font-semibold" data-i18n="loan_cap_label">最高贷款余额</div>
+          <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="loan_cap_sub">超过上限将自动截断</div>
+        </div>
+        <div class="font-mono-num text-lg font-extrabold text-amber-200">USD 20,000</div>
+      </div>
+
+      <div class="rounded-2xl bg-[#0F172A] border border-white/10 p-4 space-y-3">
+        <div>
+          <label class="field-label" for="loan-principal" data-i18n="loan_principal">贷款本金 (USD) *</label>
+          <input id="loan-principal" type="number" inputmode="decimal" min="100" max="20000" step="100" value="5000" oninput="recalculateLoan()" class="field font-mono-num" />
+          <p id="loan-cap-hint" class="hidden text-[11px] text-amber-300 mt-1.5" data-i18n="loan_cap_hint">已达上限：最高可借 USD 20,000</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="field-label" for="loan-rate" data-i18n="loan_rate">年利率 %</label>
+            <input id="loan-rate" type="number" inputmode="decimal" min="0" max="36" step="0.1" value="6.5" oninput="recalculateLoan()" class="field font-mono-num" />
+          </div>
+          <div>
+            <label class="field-label" for="loan-months" data-i18n="loan_months">期限（月）</label>
+            <input id="loan-months" type="number" inputmode="numeric" min="3" max="36" step="1" value="12" oninput="recalculateLoan()" class="field font-mono-num" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="loan-extra" data-i18n="loan_extra">每月额外还款 (USD)</label>
+          <input id="loan-extra" type="number" inputmode="decimal" min="0" step="50" value="0" oninput="recalculateLoan()" class="field font-mono-num" />
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="setLoanPreset(3000, 6.5, 6)" class="flex-1 py-2 rounded-xl bg-white/5 text-xs text-slate-300 cursor-pointer">3k / 6月</button>
+          <button type="button" onclick="setLoanPreset(10000, 6.5, 12)" class="flex-1 py-2 rounded-xl bg-white/5 text-xs text-slate-300 cursor-pointer">10k / 12月</button>
+          <button type="button" onclick="setLoanPreset(20000, 7.2, 24)" class="flex-1 py-2 rounded-xl bg-white/5 text-xs text-slate-300 cursor-pointer">20k / 24月</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[#0F172A] border border-white/10 divide-y divide-white/5">
+        <div class="flex justify-between px-4 py-3">
+          <span class="text-sm text-slate-400" data-i18n="loan_monthly">每月应还</span>
+          <span id="loan-monthly" class="font-mono-num font-extrabold text-[#9FE870]">USD 0.00</span>
+        </div>
+        <div class="flex justify-between px-4 py-3">
+          <span class="text-sm text-slate-400" data-i18n="loan_interest">总利息</span>
+          <span id="loan-interest" class="font-mono-num font-semibold">USD 0.00</span>
+        </div>
+        <div class="flex justify-between px-4 py-3">
+          <span class="text-sm text-slate-400" data-i18n="loan_total">合计还款</span>
+          <span id="loan-total" class="font-mono-num font-semibold">USD 0.00</span>
+        </div>
+        <div class="flex justify-between px-4 py-3">
+          <span class="text-sm text-slate-400" data-i18n="loan_payoff">预计还清</span>
+          <span id="loan-payoff" class="font-mono-num font-semibold">0 个月</span>
+        </div>
+        <div class="flex justify-between px-4 py-3">
+          <span class="text-sm text-slate-400" data-i18n="loan_balance">当前贷款余额</span>
+          <span id="loan-balance" class="font-mono-num font-extrabold text-amber-200">USD 0.00</span>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[#0F172A] border border-white/10 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-sm font-semibold" data-i18n="loan_schedule">还款进度预览</div>
+          <div class="text-[11px] text-slate-500" data-i18n="loan_schedule_sub">前 6 期</div>
+        </div>
+        <div id="loan-schedule" class="space-y-2 text-xs"></div>
+      </div>
+
+      <p class="text-[11px] text-slate-500 leading-relaxed" data-i18n="loan_disclaimer">
+        本页为换汇备用金试算工具：按月复利等额本息估算，不含保险与税费。实际放款需合规审核，最高余额不超过 USD 20,000。
+      </p>
+
+      <button type="button" onclick="alert(t('loan_apply_alert'))" class="w-full py-4 rounded-2xl bg-[#9FE870] text-[#070B14] font-extrabold cursor-pointer">
+        <span data-i18n="loan_apply">提交贷款意向</span>
+      </button>
+    </section>
   </main>
 </div>
 
@@ -1282,9 +1385,35 @@
       splash_cta: '立即领取优惠并开始换汇',
       splash_note: '银行级 256 位加密传输 · 仅支持个人同名及直系亲属合规换汇',
       header_live: '实时汇率已连接',
+      header_loan: '贷款',
       header_promo: '3笔0费',
       banner_promo: '前 3 笔免手续费 + 汇率额外 +0.5%',
       banner_sub: '点击查看新客补贴说明',
+      loan_card_title: '换汇备用金贷款',
+      loan_card_sub: '最高余额 USD 20,000 · 按月还款试算',
+      loan_back: '返回换汇',
+      loan_title: '换汇备用金贷款',
+      loan_desc: '用于换汇周转的短期借款试算。最高贷款余额 USD 20,000。',
+      loan_cap_label: '最高贷款余额',
+      loan_cap_sub: '超过上限将自动截断',
+      loan_principal: '贷款本金 (USD) *',
+      loan_cap_hint: '已达上限：最高可借 USD 20,000',
+      loan_rate: '年利率 %',
+      loan_months: '期限（月）',
+      loan_extra: '每月额外还款 (USD)',
+      loan_monthly: '每月应还',
+      loan_interest: '总利息',
+      loan_total: '合计还款',
+      loan_payoff: '预计还清',
+      loan_months_unit: '{n} 个月',
+      loan_balance: '当前贷款余额',
+      loan_schedule: '还款进度预览',
+      loan_schedule_sub: '前 6 期',
+      loan_row: '第 {n} 期',
+      loan_row_detail: '利息 {interest} · 本金 {principal} · 余额 {balance}',
+      loan_disclaimer: '本页为换汇备用金试算工具：按月复利等额本息估算，不含保险与税费。实际放款需合规审核，最高余额不超过 USD 20,000。',
+      loan_apply: '提交贷款意向',
+      loan_apply_alert: '已记录贷款意向（演示）。最高余额 USD 20,000，实际审批以合规结果为准。',
       step_hint: '纯换汇打款 · 不设收款账户',
       hot_title: '收款货币',
       all_currencies: '全部货币 →',
@@ -1483,9 +1612,35 @@
       splash_cta: 'Claim Offer & Start Exchange',
       splash_note: '256-Bit Encrypted · Personal & Family Remittance Only',
       header_live: 'Live Mid-Market Rates',
+      header_loan: 'Loan',
       header_promo: '3 Free Fees',
       banner_promo: 'First 3 Transfers Free + Extra 0.5% FX Rate Boost',
       banner_sub: 'Tap to view the welcome subsidy',
+      loan_card_title: 'FX bridge loan',
+      loan_card_sub: 'Max balance USD 20,000 · monthly repayment estimate',
+      loan_back: 'Back to FX',
+      loan_title: 'FX bridge loan',
+      loan_desc: 'Short-term bridge funding for remittance. Maximum loan balance USD 20,000.',
+      loan_cap_label: 'Maximum loan balance',
+      loan_cap_sub: 'Amounts above the cap are capped automatically',
+      loan_principal: 'Principal (USD) *',
+      loan_cap_hint: 'Capped at USD 20,000',
+      loan_rate: 'Annual rate %',
+      loan_months: 'Term (months)',
+      loan_extra: 'Extra monthly payment (USD)',
+      loan_monthly: 'Monthly payment',
+      loan_interest: 'Total interest',
+      loan_total: 'Total repaid',
+      loan_payoff: 'Payoff in',
+      loan_months_unit: '{n} months',
+      loan_balance: 'Current loan balance',
+      loan_schedule: 'Repayment preview',
+      loan_schedule_sub: 'First 6 periods',
+      loan_row: 'Period {n}',
+      loan_row_detail: 'Interest {interest} · Principal {principal} · Balance {balance}',
+      loan_disclaimer: 'Illustrative FX bridge-loan calculator using equal monthly payments. No insurance or tax. Actual lending requires compliance review. Max balance USD 20,000.',
+      loan_apply: 'Submit loan interest',
+      loan_apply_alert: 'Loan interest recorded (demo). Max balance USD 20,000. Final approval depends on compliance checks.',
       step_hint: 'FX payout only · no receiving account',
       hot_title: 'Receive currency',
       all_currencies: 'All currencies →',
@@ -2344,6 +2499,135 @@
 
   function closePromoModal() {
     document.getElementById('promo-modal').classList.add('hidden');
+  }
+
+  const LOAN_MAX_USD = 20000;
+
+  function openLoanScreen() {
+    document.getElementById('fx-workspace').classList.add('hidden');
+    document.getElementById('screen-loan').classList.remove('hidden');
+    recalculateLoan();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function closeLoanScreen() {
+    document.getElementById('screen-loan').classList.add('hidden');
+    document.getElementById('fx-workspace').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function setLoanPreset(principal, rate, months) {
+    document.getElementById('loan-principal').value = String(principal);
+    document.getElementById('loan-rate').value = String(rate);
+    document.getElementById('loan-months').value = String(months);
+    document.getElementById('loan-extra').value = '0';
+    recalculateLoan();
+  }
+
+  function recalculateLoan() {
+    const principalInput = document.getElementById('loan-principal');
+    const rateInput = document.getElementById('loan-rate');
+    const monthsInput = document.getElementById('loan-months');
+    const extraInput = document.getElementById('loan-extra');
+    const hint = document.getElementById('loan-cap-hint');
+    if (!principalInput) return;
+
+    let principal = parseFloat(principalInput.value) || 0;
+    let capped = false;
+    if (principal > LOAN_MAX_USD) {
+      principal = LOAN_MAX_USD;
+      principalInput.value = String(LOAN_MAX_USD);
+      capped = true;
+    }
+    if (principal < 0) principal = 0;
+    if (hint) hint.classList.toggle('hidden', !capped);
+
+    let annual = parseFloat(rateInput.value);
+    if (!isFinite(annual) || annual < 0) annual = 0;
+    let months = parseInt(monthsInput.value, 10);
+    if (!isFinite(months) || months < 1) months = 1;
+    if (months > 36) {
+      months = 36;
+      monthsInput.value = '36';
+    }
+    let extra = parseFloat(extraInput.value) || 0;
+    if (extra < 0) extra = 0;
+
+    const r = annual / 100 / 12;
+    let scheduled = 0;
+    if (principal === 0) {
+      scheduled = 0;
+    } else if (r === 0) {
+      scheduled = principal / months;
+    } else {
+      scheduled = principal * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
+    }
+
+    let balance = principal;
+    let totalInterest = 0;
+    let totalPaid = 0;
+    let payoffMonths = 0;
+    const rows = [];
+    const maxIter = months + 120;
+
+    for (let i = 1; i <= maxIter && balance > 0.01; i += 1) {
+      const interest = balance * r;
+      let principalPay = scheduled - interest + extra;
+      if (principalPay > balance) principalPay = balance;
+      const payment = interest + principalPay;
+      balance = Math.max(0, balance - principalPay);
+      totalInterest += interest;
+      totalPaid += payment;
+      payoffMonths = i;
+      if (rows.length < 6) {
+        rows.push({
+          n: i,
+          interest: interest,
+          principal: principalPay,
+          balance: balance
+        });
+      }
+      if (i >= months && extra <= 0 && balance > 0.01) {
+        // continue only if extra payments accelerate; otherwise stop at term end with remaining balance shown
+        break;
+      }
+    }
+
+    // If no extra payment, compute standard totals for full term
+    if (extra <= 0 && principal > 0) {
+      totalPaid = scheduled * months;
+      totalInterest = totalPaid - principal;
+      payoffMonths = months;
+      balance = 0;
+      // rebuild first 6 rows for standard amortization
+      rows.length = 0;
+      let bal = principal;
+      for (let i = 1; i <= Math.min(6, months); i += 1) {
+        const interest = bal * r;
+        let principalPay = scheduled - interest;
+        if (i === months) principalPay = bal;
+        bal = Math.max(0, bal - principalPay);
+        rows.push({ n: i, interest: interest, principal: principalPay, balance: bal });
+      }
+    }
+
+    document.getElementById('loan-monthly').textContent = 'USD ' + formatAmt(scheduled + (extra > 0 ? extra : 0), 2);
+    document.getElementById('loan-interest').textContent = 'USD ' + formatAmt(Math.max(0, totalInterest), 2);
+    document.getElementById('loan-total').textContent = 'USD ' + formatAmt(Math.max(0, totalPaid), 2);
+    document.getElementById('loan-payoff').textContent = t('loan_months_unit').replace('{n}', String(payoffMonths));
+    document.getElementById('loan-balance').textContent = 'USD ' + formatAmt(principal, 2);
+
+    const schedule = document.getElementById('loan-schedule');
+    schedule.innerHTML = rows.map((row) => {
+      return '<div class="rounded-xl bg-white/[0.03] border border-white/5 px-3 py-2">' +
+        '<div class="font-semibold text-slate-200">' + t('loan_row').replace('{n}', String(row.n)) + '</div>' +
+        '<div class="text-slate-400 mt-1">' + t('loan_row_detail')
+          .replace('{interest}', 'USD ' + formatAmt(row.interest, 2))
+          .replace('{principal}', 'USD ' + formatAmt(row.principal, 2))
+          .replace('{balance}', 'USD ' + formatAmt(row.balance, 2)) + '</div></div>';
+    }).join('') || '<div class="text-slate-500">' + t('loan_desc') + '</div>';
   }
 
   if (window.lucide) lucide.createIcons();
