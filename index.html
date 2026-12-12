@@ -225,7 +225,15 @@
         <button type="button" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-full bg-black/35 border border-white/15 text-xs">EN / 中文</button>
       </div>
 
-      <div class="rise pb-2">
+      <div class="mt-5 flex flex-col items-center text-center">
+        <button type="button" onclick="startLoading()" class="w-full max-w-[280px] py-3.5 btn-lime cta-glow flex items-center justify-center gap-2 text-base">
+          <span data-i18n="splash_cta">进入工作台</span>
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+        <p class="text-center text-[11px] text-slate-400 mt-2.5" data-i18n="splash_note">银行级加密 · 个人同名/直系亲属合规换汇</p>
+      </div>
+
+      <div class="rise pb-2 mt-auto">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--gold)]/20 border border-[var(--gold)]/40 text-[var(--gold)] text-[11px] font-bold mb-4">
           <span class="w-1.5 h-1.5 rounded-full bg-[var(--gold)]"></span>
           <span data-i18n="splash_badge">新客 · 前 3 笔手续费免费</span>
@@ -237,7 +245,7 @@
         <p class="text-sm text-slate-200/90 leading-relaxed max-w-[34ch] mb-6" data-i18n="splash_desc">
           换汇、汇款、贷款、储蓄、预算与城市购买力 — 六个独立工作台，像真实柜台一样分开使用。
         </p>
-        <div class="grid grid-cols-3 gap-2 mb-6">
+        <div class="grid grid-cols-3 gap-2 mb-2">
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 text-center">
             <div class="font-mono-num font-bold text-[var(--lime)]">160+</div>
             <div class="text-[10px] text-slate-300 mt-1" data-i18n="stat_countries">目的地</div>
@@ -251,11 +259,6 @@
             <div class="text-[10px] text-slate-300 mt-1" data-i18n="stat_loan">贷款上限 USD</div>
           </div>
         </div>
-        <button type="button" onclick="startLoading()" class="w-full py-4 btn-lime cta-glow flex items-center justify-center gap-2 text-base">
-          <span data-i18n="splash_cta">进入工作台</span>
-          <i data-lucide="arrow-right" class="w-5 h-5"></i>
-        </button>
-        <p class="text-center text-[11px] text-slate-400 mt-3" data-i18n="splash_note">银行级加密 · 个人同名/直系亲属合规换汇</p>
       </div>
     </div>
   </section>
@@ -270,8 +273,7 @@
                 stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="326.72"/>
       </svg>
       <div class="absolute inset-0 flex flex-col items-center justify-center">
-        <span id="loading-percent" class="font-mono-num text-3xl font-extrabold">0%</span>
-        <span class="text-[10px] text-[var(--lime)] tracking-widest mt-1">NEXUS</span>
+        <span class="text-sm font-extrabold tracking-[0.22em] text-[var(--lime)]">NEXUS</span>
       </div>
     </div>
     <h2 id="loading-title" class="font-display text-xl font-bold mb-2">连接全球汇率节点…</h2>
@@ -1395,18 +1397,15 @@
     document.getElementById('screen-splash').classList.add('hidden');
     document.getElementById('screen-loading').classList.remove('hidden');
     const ring = document.getElementById('loading-ring');
-    const pct = document.getElementById('loading-percent');
     const title = document.getElementById('loading-title');
     const sub = document.getElementById('loading-sub');
     const stages = isEnglish
       ? ['Linking FX nodes…', 'Syncing mid-market…', 'Opening desks…']
       : ['连接全球汇率节点…', '同步中间市场汇率…', '打开六个工作台…'];
     const start = performance.now();
-    const dur = 3200;
+    const dur = 10000;
     function frame(now) {
       const p = Math.min(1, (now - start) / dur);
-      const val = Math.floor(p * 100);
-      pct.textContent = val + '%';
       ring.style.strokeDashoffset = String(326.72 * (1 - p));
       title.textContent = stages[Math.min(2, Math.floor(p * 3))];
       sub.textContent = isEnglish ? 'USD · EUR · GBP corridors' : '同步 USD · EUR · GBP 通道';
