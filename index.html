@@ -222,7 +222,7 @@
             <div class="text-[10px] uppercase tracking-[0.18em] text-slate-300" data-i18n="brand_tag">International Remittance</div>
           </div>
         </div>
-        <button type="button" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-full bg-black/35 border border-white/15 text-xs">EN / 中文</button>
+        <button type="button" id="lang-btn-splash" onclick="openLangModal()" class="px-3 py-1.5 rounded-full bg-black/35 border border-white/15 text-xs max-w-[140px] truncate">Language</button>
       </div>
 
       <div class="flex-1 flex flex-col items-center justify-center text-center px-2">
@@ -299,7 +299,7 @@
       </div>
       <div class="flex items-center gap-2">
         <span class="px-2 py-1 rounded-full bg-[var(--lime)]/15 text-[var(--lime)] text-[10px] font-bold" data-i18n="header_promo">3笔0费</span>
-        <button type="button" onclick="toggleLanguage()" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px]">EN / 中文</button>
+        <button type="button" id="lang-btn-app" onclick="openLangModal()" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] max-w-[120px] truncate">Language</button>
       </div>
     </header>
 
@@ -484,7 +484,7 @@
           <div class="desk-card p-4 space-y-2" id="purpose-list"></div>
           <div class="flex gap-2">
             <button type="button" onclick="goRemitStep(2)" class="flex-1 py-3 btn-ghost font-bold" data-i18n="back">返回</button>
-            <button type="button" onclick="validateRadio('purpose', 4, '请选择汇款用途')" class="flex-[2] py-3 btn-lime" data-i18n="next">下一步</button>
+            <button type="button" onclick="validateRadio('purpose', 4)" class="flex-[2] py-3 btn-lime" data-i18n="next">下一步</button>
           </div>
         </div>
 
@@ -752,6 +752,21 @@
   </div>
 </div>
 
+<div id="lang-modal" class="hidden fixed inset-0 z-[60] flex justify-center items-end bg-black/70" onclick="if(event.target===this)closeLangModal()">
+  <div class="w-full max-w-[440px] bg-[#0c1322] rounded-t-3xl border border-white/10 max-h-[86vh] flex flex-col">
+    <div class="p-4 border-b border-white/5">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="font-bold text-sm" data-i18n="lang_title">Language</h3>
+        <button type="button" onclick="closeLangModal()" class="w-8 h-8 rounded-full bg-white/5">×</button>
+      </div>
+      <p id="lang-ip-hint" class="text-[11px] text-[var(--lime)] mb-2" data-i18n="lang_auto_ip">Matched by IP location</p>
+      <input id="lang-search" class="field" oninput="filterLangList()" placeholder="Search language" data-i18n-placeholder="lang_search" />
+    </div>
+    <div id="lang-list" class="overflow-y-auto p-3 space-y-1.5 no-scrollbar"></div>
+  </div>
+</div>
+
+<script src="./i18n.js"></script>
 <script>
   const FX_META = {
     USD: { name: '美元', nameEn: 'US Dollar', rate: 1 },
@@ -1163,7 +1178,9 @@
 
   const FREE_TRANSFERS = 3;
   let freeLeft = 3;
-  let isEnglish = false;
+  let currentLang = 'en';
+  let langSource = 'default';
+  let detectedIpLang = 'en';
   let currentPage = 'fx';
   let remitStep = 1;
   let transferSpeed = 'express';
@@ -1210,136 +1227,29 @@
   ];
   let selectedCity = CITIES.find(c => c.id === 'nyc');
 
-  const I18N = {
-    zh: {
-      brand_tag: '国际换汇',
-      splash_badge: '新客 · 前 3 笔手续费免费',
-      splash_title_1: '先算清汇率',
-      splash_title_2: '再决定汇出',
-      splash_desc: '换汇、汇款、贷款、储蓄、预算与城市购买力 — 六个独立工作台，像真实柜台一样分开使用。',
-      stat_countries: '目的地',
-      stat_fee: '前3笔手续费',
-      stat_loan: '贷款上限 USD',
-      splash_cta: '进入工作台',
-      splash_note: '银行级加密 · 个人同名/直系亲属合规换汇',
-      header_live: '实时汇率已连接',
-      header_promo: '3笔0费',
-      nav_fx: '换汇', nav_remit: '汇款', nav_loan: '贷款', nav_save: '储蓄', nav_budget: '预算', nav_cities: '城市',
-      fx_title: '换汇工作台', fx_sub: '先看清中间价与手续费差，再决定是否发起汇款。',
-      fx_amount: '金额', fx_promo_link: '新客 3 笔 0 费 →', fx_from: '从', fx_to: '到', fx_fee: '手续费 %',
-      fx_fee_hint: '新客前 3 笔可填 0。银行卡柜台常见 1.5%–3%。', fx_swap: '互换货币',
-      fx_gets: '收款人可得', fx_before_fee: '手续费前', fx_fee_amt: '手续费', fx_to_remit: '用此金额发起汇款',
-      fx_pairs: '快捷货币对', fx_chart: '近 7 日汇率走势',
-      remit_title: '跨境汇款', remit_sub: '纯换汇打款 · 不设第三方收款账户 · 160+ 目的地',
-      free_left_title: '免手续费额度', free_left_sub: '新客前 3 笔全免',
-      you_send: '您支付', recipient_gets: '收款人到账', locked_rate_label: '锁定汇率',
-      std_fee: '手续费', fee_waived: '(前3笔全免)', summary_total: '您需支付总额',
-      speed_title: '到账速度', speed_express: '极速到账', speed_express_sub: '约 15 分钟',
-      speed_standard: '标准到账', speed_standard_sub: '1–2 工作日',
-      next_recipient: '下一步：收款人', next_kyc: '下一步：用途', next: '下一步', next_review: '核对订单', back: '返回',
-      r_name: '收款人姓名 *', r_name_ph: '与银行账户完全一致', r_relation: '与您的关系 *',
-      rel_self: '本人同名账户', rel_spouse: '配偶', rel_parent: '父母', rel_child: '子女', rel_sibling: '兄弟姐妹',
-      agree: '我确认信息真实，并同意合规换汇条款', submit: '确认并支付',
-      success_title: '汇款已提交', success_sub: '订单处理中，到账后将通知您。',
-      new_transfer: '再汇一笔', back_fx: '返回换汇台',
-      loan_title: '换汇备用金贷款', loan_desc: '最高余额 USD 20,000 · 等额本息试算',
-      loan_cap_label: '最高贷款余额', loan_principal: '本金 (USD)', loan_cap_hint: '已达上限：最高 USD 20,000',
-      loan_rate: '年利率 %', loan_months: '期限（月）', loan_extra: '每月额外还款',
-      loan_monthly: '每月应还', loan_interest: '总利息', loan_total: '合计还款', loan_payoff: '预计还清',
-      loan_schedule: '还款进度 · 前 6 期', loan_row: '第 {n} 期',
-      loan_row_detail: '利息 {interest} · 本金 {principal} · 余额 {balance}',
-      loan_disclaimer: '试算工具，不含保险税费。实际放款以合规审核为准，最高余额 USD 20,000。',
-      loan_apply: '提交贷款意向', loan_apply_alert: '已记录贷款意向。最高余额 USD 20,000，实际审批以合规结果为准。',
-      loan_months_unit: '{n} 个月',
-      save_title: '储蓄与通胀', save_sub: '复利增长，再用通胀折回今天的购买力。',
-      save_start: '起始余额', save_monthly: '每月存入', save_return: '年回报 %', save_years: '年数',
-      save_infl: '通胀 %', save_ccy: '货币', save_future: '未来余额', save_contrib: '您投入',
-      save_growth: '增长', save_today: '今日购买力', save_chart: '余额 vs 投入',
-      save_note: '固定回报假设，不含税与基金费用。通胀可编辑，并非预测。',
-      budget_title: '月度预算边界', budget_sub: '预设填满行项，数字由你改写。未分配的钱仍需岗位。',
-      budget_income: '月净收入', budget_used: '已分配', budget_left: '未分配',
-      city_title: '城市购买力', city_sub: '同一篮子消费，在二十座城市值多少。',
-      city_basket: '参考篮子 (USD)', city_hint: '点击城市设为目的地，对比相对纽约的生活成本。',
-      city_selected: '当前目的地', city_cost: '当地成本', city_vs_nyc: '相对纽约', city_local: '当地货币约',
-      modal_title: '选择国家或货币', modal_search: '搜索货币 / 国家 / 代码', modal_count: '{n} 个目的地',
-      promo_title: '新客福利已激活', promo_1: '1. 前 3 笔跨境换汇 0 手续费',
-      promo_2: '2. 成交汇率额外 +0.5% 补贴', promo_3: '3. 汇率锁定保障 48 小时', promo_ok: '知道了',
-      step1: '1. 金额与汇率', step2: '2. 收款人与银行', step3: '3. 汇款用途', step4: '4. 职业与频率',
-      step5: '5. 支付方式', step6: '6. 核对订单', step7: '7. 提交成功',
-      purpose_title: '汇款用途', job_title: '职业', freq_title: '汇款频率',
-      pay_bank: '银行账户扣款', pay_card: '借记卡', pay_wallet: '电子钱包',
-      bank_name: '银行名称 *', bank_account: '账号 / IBAN *', bank_swift: 'SWIFT / BIC', bank_routing: 'Routing / Sort Code'
-    },
-    en: {
-      brand_tag: 'International Remittance',
-      splash_badge: 'New user · First 3 transfers free',
-      splash_title_1: 'Price the exchange.',
-      splash_title_2: 'Then send.',
-      splash_desc: 'Exchange, remit, loan, save, budget and city power — six separate desks, used like a real counter.',
-      stat_countries: 'Destinations',
-      stat_fee: 'First 3 fees',
-      stat_loan: 'Loan cap USD',
-      splash_cta: 'Enter desks',
-      splash_note: 'Bank-grade encryption · Own-name / immediate family only',
-      header_live: 'Live mid-market rates',
-      header_promo: '3 free fees',
-      nav_fx: 'FX', nav_remit: 'Send', nav_loan: 'Loan', nav_save: 'Save', nav_budget: 'Budget', nav_cities: 'Cities',
-      fx_title: 'Exchange desk', fx_sub: 'See the mid-market rate and the fee gap before you remit.',
-      fx_amount: 'Amount', fx_promo_link: '3 free fees →', fx_from: 'From', fx_to: 'To', fx_fee: 'Fee %',
-      fx_fee_hint: 'New users can leave 0. Cards/counters often add 1.5%–3%.', fx_swap: 'Swap currencies',
-      fx_gets: 'Recipient gets', fx_before_fee: 'Before fee', fx_fee_amt: 'Fee', fx_to_remit: 'Start remittance with this',
-      fx_pairs: 'Quick pairs', fx_chart: '7-day rate path',
-      remit_title: 'International remit', remit_sub: 'FX payout only · No third-party receive accounts · 160+ destinations',
-      free_left_title: 'Fee-free quota', free_left_sub: 'First 3 transfers free',
-      you_send: 'You send', recipient_gets: 'Recipient gets', locked_rate_label: 'Locked rate',
-      std_fee: 'Fee', fee_waived: '(waived ×3)', summary_total: 'You pay total',
-      speed_title: 'Delivery', speed_express: 'Express', speed_express_sub: '~15 min',
-      speed_standard: 'Standard', speed_standard_sub: '1–2 business days',
-      next_recipient: 'Next: recipient', next_kyc: 'Next: purpose', next: 'Next', next_review: 'Review order', back: 'Back',
-      r_name: 'Recipient name *', r_name_ph: 'Must match bank account', r_relation: 'Relation *',
-      rel_self: 'Own-name account', rel_spouse: 'Spouse', rel_parent: 'Parent', rel_child: 'Child', rel_sibling: 'Sibling',
-      agree: 'I confirm the details and agree to compliance terms', submit: 'Confirm & pay',
-      success_title: 'Transfer submitted', success_sub: 'Processing — we will notify you on arrival.',
-      new_transfer: 'Send again', back_fx: 'Back to FX desk',
-      loan_title: 'FX float loan', loan_desc: 'Max balance USD 20,000 · Amortization calculator',
-      loan_cap_label: 'Max loan balance', loan_principal: 'Principal (USD)', loan_cap_hint: 'Capped at USD 20,000',
-      loan_rate: 'Annual rate %', loan_months: 'Term (months)', loan_extra: 'Extra monthly',
-      loan_monthly: 'Monthly payment', loan_interest: 'Total interest', loan_total: 'Total paid', loan_payoff: 'Payoff in',
-      loan_schedule: 'Schedule · first 6', loan_row: 'Month {n}',
-      loan_row_detail: 'Interest {interest} · Principal {principal} · Balance {balance}',
-      loan_disclaimer: 'Estimator only. No insurance/tax. Underwriting required. Cap USD 20,000.',
-      loan_apply: 'Submit loan interest', loan_apply_alert: 'Loan interest recorded. Cap USD 20,000. Subject to compliance.',
-      loan_months_unit: '{n} months',
-      save_title: 'Savings & inflation', save_sub: 'Compound growth, then restate in today’s prices.',
-      save_start: 'Starting balance', save_monthly: 'Monthly deposit', save_return: 'Annual return %', save_years: 'Years',
-      save_infl: 'Inflation %', save_ccy: 'Currency', save_future: 'Future balance', save_contrib: 'You put in',
-      save_growth: 'Growth', save_today: 'In today’s money', save_chart: 'Balance vs contributions',
-      save_note: 'Fixed return assumption. No tax/fees. Inflation is editable, not a forecast.',
-      budget_title: 'Monthly budget edge', budget_sub: 'Presets fill the rows. Your numbers overwrite them.',
-      budget_income: 'Net monthly income', budget_used: 'Allocated', budget_left: 'Unallocated',
-      city_title: 'City purchasing power', city_sub: 'One basket across twenty cities.',
-      city_basket: 'Reference basket (USD)', city_hint: 'Tap a city as destination vs New York cost of living.',
-      city_selected: 'Destination', city_cost: 'Local cost', city_vs_nyc: 'vs New York', city_local: '≈ local currency',
-      modal_title: 'Choose country or currency', modal_search: 'Search currency / country / code', modal_count: '{n} destinations',
-      promo_title: 'Welcome benefits active', promo_1: '1. First 3 remits: 0 fee',
-      promo_2: '2. +0.5% rate subsidy', promo_3: '3. 48h rate lock', promo_ok: 'Got it',
-      step1: '1. Amount & rate', step2: '2. Recipient & bank', step3: '3. Purpose', step4: '4. Job & frequency',
-      step5: '5. Payment', step6: '6. Review', step7: '7. Done',
-      purpose_title: 'Purpose', job_title: 'Occupation', freq_title: 'Frequency',
-      pay_bank: 'Bank debit', pay_card: 'Debit card', pay_wallet: 'E-wallet',
-      bank_name: 'Bank name *', bank_account: 'Account / IBAN *', bank_swift: 'SWIFT / BIC', bank_routing: 'Routing / Sort Code'
-    }
-  };
+  const I18N = window.NEXUS_I18N || {};
+  const LANGS = window.NEXUS_LANGS || [{ code: 'en', native: 'English', eng: 'English', dir: 'ltr' }];
+  const COUNTRY_LANG = window.NEXUS_COUNTRY_LANG || {};
 
   let sendCurrency = CURRENCIES.find(c => c.id === 'US') || CURRENCIES[0];
   let receiveCurrency = CURRENCIES.find(c => c.id === 'DE') || CURRENCIES[2];
 
   function t(key) {
-    const pack = isEnglish ? I18N.en : I18N.zh;
-    return pack[key] || key;
+    const pack = I18N[currentLang] || {};
+    return pack[key] || (I18N.en && I18N.en[key]) || key;
   }
-  function cName(c) { return isEnglish ? c.nameEn : c.name; }
-  function cCountry(c) { return isEnglish ? c.countryEn : c.country; }
+  function useZhNames() { return currentLang === 'zh' || currentLang === 'zh-TW'; }
+  function cName(c) { return useZhNames() ? c.name : c.nameEn; }
+  function cCountry(c) { return useZhNames() ? c.country : c.countryEn; }
+  function localeTag() {
+    if (currentLang === 'zh') return 'zh-CN';
+    if (currentLang === 'zh-TW') return 'zh-TW';
+    if (currentLang === 'pt-BR') return 'pt-BR';
+    return currentLang;
+  }
+  function currentLangMeta() {
+    return LANGS.find(l => l.code === currentLang) || LANGS[0];
+  }
 
   function moneyDecimals(code) {
     return (code === 'JPY' || code === 'KRW' || code === 'VND' || code === 'IDR') ? 0 : 2;
@@ -1350,7 +1260,11 @@
   }
   function formatAmt(n, d) {
     if (!isFinite(n)) return '—';
-    return n.toLocaleString(isEnglish ? 'en-US' : 'zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+    try {
+      return n.toLocaleString(localeTag(), { minimumFractionDigits: d, maximumFractionDigits: d });
+    } catch (e) {
+      return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
   }
   function fmtMoney(code, n) {
     return code + ' ' + formatAmt(n, moneyDecimals(code));
@@ -1358,6 +1272,32 @@
 
   function crossRate(from, to) {
     return to.rateFromUSD / from.rateFromUSD;
+  }
+
+  function updateLangButtons() {
+    const meta = currentLangMeta();
+    const label = meta.native || meta.code;
+    ['lang-btn-splash', 'lang-btn-app'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = label;
+    });
+    const hint = document.getElementById('lang-ip-hint');
+    if (hint) {
+      hint.textContent = langSource === 'ip'
+        ? t('lang_auto_ip')
+        : (langSource === 'manual' ? meta.eng + ' · ' + meta.native : t('lang_auto_ip'));
+    }
+  }
+
+  function setLanguage(code, source) {
+    if (!I18N[code]) code = 'en';
+    currentLang = code;
+    langSource = source || 'manual';
+    const meta = currentLangMeta();
+    document.documentElement.lang = code;
+    document.documentElement.dir = meta.dir || 'ltr';
+    applyLanguage();
+    updateLangButtons();
   }
 
   function applyLanguage() {
@@ -1374,7 +1314,7 @@
     updateRemitLabels();
     renderPurposeJobFreq();
     renderPayMethods();
-    renderBudgetRows();
+    renderBudgetRows(true);
     renderCities();
     recalcFXDesk();
     recalcRemit();
@@ -1382,12 +1322,98 @@
     recalcSave();
     recalcBudget();
     recalcCities();
+    updateLangButtons();
     if (window.lucide) lucide.createIcons();
   }
 
-  function toggleLanguage() {
-    isEnglish = !isEnglish;
-    applyLanguage();
+  function openLangModal() {
+    document.getElementById('lang-modal').classList.remove('hidden');
+    const search = document.getElementById('lang-search');
+    if (search) search.value = '';
+    filterLangList();
+  }
+  function closeLangModal() {
+    document.getElementById('lang-modal').classList.add('hidden');
+  }
+  function filterLangList() {
+    const q = (document.getElementById('lang-search').value || '').trim().toLowerCase();
+    const list = !q ? LANGS : LANGS.filter(l =>
+      l.code.toLowerCase().includes(q) ||
+      (l.native || '').toLowerCase().includes(q) ||
+      (l.eng || '').toLowerCase().includes(q)
+    );
+    document.getElementById('lang-list').innerHTML = list.map(l => {
+      const on = l.code === currentLang;
+      return '<button type="button" class="w-full flex items-center justify-between gap-3 p-3 rounded-xl border text-left ' +
+        (on ? 'border-[var(--lime)]/50 bg-[var(--lime)]/10' : 'border-white/5 bg-white/[0.03]') +
+        '" onclick="pickLanguage(\'' + l.code + '\')">' +
+        '<div><div class="font-semibold text-sm">' + l.native + '</div>' +
+        '<div class="text-[11px] text-slate-500">' + l.eng + ' · ' + l.code + '</div></div>' +
+        (on ? '<span class="text-[var(--lime)] text-xs font-bold">✓</span>' : '') +
+        '</button>';
+    }).join('');
+  }
+  function pickLanguage(code) {
+    setLanguage(code, 'manual');
+    closeLangModal();
+  }
+
+  function browserLangFallback() {
+    const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+    if (I18N[nav]) return nav;
+    if (nav.startsWith('zh-tw') || nav.startsWith('zh-hk') || nav.startsWith('zh-mo')) return 'zh-TW';
+    if (nav.startsWith('zh')) return 'zh';
+    if (nav.startsWith('pt-br')) return 'pt-BR';
+    if (nav.startsWith('pt')) return 'pt';
+    const base = nav.split('-')[0];
+    if (I18N[base]) return base;
+    return 'en';
+  }
+
+  async function detectLanguageByIP() {
+    const controllers = [
+      async () => {
+        const r = await fetch('https://get.geojs.io/v1/ip/country.json', { cache: 'no-store' });
+        if (!r.ok) throw new Error('geojs');
+        const j = await r.json();
+        return String(j.country || j.country_code || '').toUpperCase();
+      },
+      async () => {
+        const r = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
+        if (!r.ok) throw new Error('ipapi');
+        const j = await r.json();
+        return String(j.country_code || '').toUpperCase();
+      },
+      async () => {
+        const r = await fetch('https://ipwho.is/', { cache: 'no-store' });
+        if (!r.ok) throw new Error('ipwho');
+        const j = await r.json();
+        if (j.success === false) throw new Error('ipwho fail');
+        return String(j.country_code || '').toUpperCase();
+      }
+    ];
+    for (const fn of controllers) {
+      try {
+        const cc = await Promise.race([
+          fn(),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4500))
+        ]);
+        if (cc && COUNTRY_LANG[cc]) return COUNTRY_LANG[cc];
+        if (cc) return 'en';
+      } catch (e) { /* try next */ }
+    }
+    return browserLangFallback();
+  }
+
+  async function bootLanguageFromIP() {
+    try {
+      const lang = await detectLanguageByIP();
+      detectedIpLang = lang;
+      setLanguage(lang, 'ip');
+    } catch (e) {
+      detectedIpLang = browserLangFallback();
+      setLanguage(detectedIpLang, 'ip');
+    }
   }
 
   function showPromoModal() { document.getElementById('promo-modal').classList.remove('hidden'); }
@@ -1399,16 +1425,14 @@
     const ring = document.getElementById('loading-ring');
     const title = document.getElementById('loading-title');
     const sub = document.getElementById('loading-sub');
-    const stages = isEnglish
-      ? ['Linking FX nodes…', 'Syncing mid-market…', 'Opening desks…']
-      : ['连接全球汇率节点…', '同步中间市场汇率…', '打开六个工作台…'];
+    const stages = [t('loading_1'), t('loading_2'), t('loading_3')];
     const start = performance.now();
     const dur = 10000;
     function frame(now) {
       const p = Math.min(1, (now - start) / dur);
       ring.style.strokeDashoffset = String(326.72 * (1 - p));
       title.textContent = stages[Math.min(2, Math.floor(p * 3))];
-      sub.textContent = isEnglish ? 'USD · EUR · GBP corridors' : '同步 USD · EUR · GBP 通道';
+      sub.textContent = t('loading_sub');
       if (p < 1) requestAnimationFrame(frame);
       else enterApp();
     }
@@ -1646,22 +1670,25 @@
     const bank = (document.getElementById('bank-name')?.value || '').trim();
     const acct = (document.getElementById('bank-account')?.value || '').trim();
     if (!name || !rel || !bank || !acct) {
-      alert(isEnglish ? 'Please complete recipient and bank fields.' : '请完整填写收款人与银行信息。');
+      alert(t('alert_recipient'));
       return;
     }
     goRemitStep(3);
   }
 
   function renderPurposeJobFreq() {
-    const purposes = isEnglish
-      ? [['family','Family support'],['edu','Education'],['rent','Rent / living'],['salary','Salary / own funds'],['gift','Gift'],['medical','Medical']]
-      : [['family','家庭赡养'],['edu','教育学费'],['rent','房租生活费'],['salary','工资/自有资金'],['gift','赠与'],['medical','医疗']];
-    const jobs = isEnglish
-      ? [['emp','Employed'],['self','Self-employed'],['stu','Student'],['ret','Retired'],['other','Other']]
-      : [['emp','受雇'],['self','自雇'],['stu','学生'],['ret','退休'],['other','其他']];
-    const freqs = isEnglish
-      ? [['once','One-time'],['month','Monthly'],['quarter','Quarterly'],['year','Yearly']]
-      : [['once','一次性'],['month','每月'],['quarter','每季'],['year','每年']];
+    const purposes = [
+      ['family', t('purpose_family')], ['edu', t('purpose_edu')], ['rent', t('purpose_rent')],
+      ['salary', t('purpose_salary')], ['gift', t('purpose_gift')], ['medical', t('purpose_medical')]
+    ];
+    const jobs = [
+      ['emp', t('job_emp')], ['self', t('job_self')], ['stu', t('job_stu')],
+      ['ret', t('job_ret')], ['other', t('job_other')]
+    ];
+    const freqs = [
+      ['once', t('freq_once')], ['month', t('freq_month')],
+      ['quarter', t('freq_quarter')], ['year', t('freq_year')]
+    ];
     const radio = (name, items, title) =>
       '<div class="text-xs font-semibold text-slate-400 mb-2">' + title + '</div>' +
       items.map(([v,l]) =>
@@ -1673,9 +1700,9 @@
     document.getElementById('freq-list').innerHTML = radio('freq', freqs, t('freq_title'));
   }
 
-  function validateRadio(name, next, msg) {
+  function validateRadio(name, next) {
     if (!document.querySelector('input[name="' + name + '"]:checked')) {
-      alert(isEnglish && name === 'purpose' ? 'Please select a purpose.' : msg);
+      alert(name === 'purpose' ? t('alert_purpose') : t('alert_job'));
       return;
     }
     goRemitStep(next);
@@ -1683,7 +1710,7 @@
 
   function validateJobFreq() {
     if (!document.querySelector('input[name="job"]:checked') || !document.querySelector('input[name="freq"]:checked')) {
-      alert(isEnglish ? 'Please select occupation and frequency.' : '请选择职业与汇款频率。');
+      alert(t('alert_job'));
       return;
     }
     goRemitStep(5);
@@ -1729,7 +1756,7 @@
 
   function submitOrder() {
     if (!document.getElementById('agree-terms').checked) {
-      alert(isEnglish ? 'Please accept the terms.' : '请勾选同意条款。');
+      alert(t('alert_terms'));
       return;
     }
     if (freeLeft > 0) freeLeft -= 1;
@@ -1912,7 +1939,7 @@
         : parseFloat(document.getElementById('bud-' + k.id).value) || 0;
       const pct = income ? roundTo((amt / income) * 100, 0) : budgetPct[i];
       return '<div class="flex items-center gap-3">' +
-        '<div class="flex-1 min-w-0"><div class="text-sm font-semibold">' + (isEnglish ? k.en : k.zh) + '</div>' +
+        '<div class="flex-1 min-w-0"><div class="text-sm font-semibold">' + t('bud_' + k.id) + '</div>' +
         '<div class="text-[11px] text-slate-500">' + pct + '%</div></div>' +
         '<input id="bud-' + k.id + '" type="number" class="field font-mono-num w-28" value="' + amt + '" oninput="recalcBudget()" /></div>';
     }).join('');
@@ -1948,7 +1975,7 @@
     document.getElementById('city-grid').innerHTML = CITIES.map(c =>
       '<button type="button" class="city-tile' + (selectedCity.id === c.id ? ' is-on' : '') + '" onclick="selectCity(\'' + c.id + '\')">' +
       '<img src="' + c.img + '" alt="' + c.name + '" loading="lazy" />' +
-      '<div class="cap">' + (isEnglish ? c.name : c.nameZh) + '<div class="text-[10px] font-medium text-slate-300">' + (isEnglish ? c.country : c.countryZh) + '</div></div></button>'
+      '<div class="cap">' + (useZhNames() ? c.nameZh : c.name) + '<div class="text-[10px] font-medium text-slate-300">' + (useZhNames() ? c.countryZh : c.country) + '</div></div></button>'
     ).join('');
   }
   function selectCity(id) {
@@ -1962,7 +1989,7 @@
     const cost = basket * city.index;
     const meta = FX_META[city.ccy] || { rate: 1 };
     const local = cost * meta.rate;
-    document.getElementById('city-focus-name').textContent = isEnglish ? city.name : city.nameZh;
+    document.getElementById('city-focus-name').textContent = useZhNames() ? city.nameZh : city.name;
     const vs = city.index >= 1
       ? '+' + formatAmt((city.index - 1) * 100, 0) + '%'
       : '-' + formatAmt((1 - city.index) * 100, 0) + '%';
@@ -1988,6 +2015,9 @@
   }
 
   if (window.lucide) lucide.createIcons();
+  bootLanguageFromIP().then(() => {
+    if (window.lucide) lucide.createIcons();
+  });
 </script>
 </body>
 </html>
