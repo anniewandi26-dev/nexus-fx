@@ -200,6 +200,70 @@
     }
     .city-tile.is-on { outline: 2px solid var(--gold); outline-offset: 2px; }
 
+    .fx-ad {
+      position: relative;
+      display: block;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(212,168,75,.35);
+      text-align: left;
+      cursor: pointer;
+      background: #0c1220;
+      box-shadow: 0 12px 36px rgba(0,0,0,.35);
+    }
+    .fx-ad img {
+      width: 100%;
+      height: 118px;
+      object-fit: cover;
+      display: block;
+      filter: brightness(.72) saturate(1.05);
+    }
+    .fx-ad-overlay {
+      position: absolute;
+      inset: 0;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background:
+        linear-gradient(90deg, rgba(8,12,22,.92) 0%, rgba(8,12,22,.55) 55%, rgba(8,12,22,.2) 100%),
+        linear-gradient(0deg, rgba(159,232,112,.12), transparent 55%);
+    }
+    .fx-ad-kicker {
+      font-size: 10px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .fx-ad-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 20px;
+      line-height: 1.15;
+      font-weight: 800;
+      color: #fff;
+      max-width: 14ch;
+    }
+    .fx-ad-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      max-width: 28ch;
+    }
+    .fx-ad-pill {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      background: var(--lime);
+      color: #0A0E17;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 999px;
+    }
+
     .bar-track { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--lime), var(--gold)); }
 
@@ -315,6 +379,16 @@
         </div>
 
         <div class="px-4 -mt-6 space-y-3">
+          <button type="button" class="fx-ad rise" onclick="showPromoModal()" aria-label="promo">
+            <img src="./assets/fx-ad-banner.jpg" alt="" width="800" height="450" loading="eager" />
+            <div class="fx-ad-overlay">
+              <div class="fx-ad-kicker" data-i18n="ad_kicker">NEW USER PASS</div>
+              <div class="fx-ad-title" data-i18n="ad_title">前 3 笔手续费免费</div>
+              <div class="fx-ad-sub" data-i18n="ad_sub">汇率再加 +0.5% · 限时通道</div>
+              <span class="fx-ad-pill" data-i18n="ad_cta">立即领取</span>
+            </div>
+          </button>
+
           <div class="desk-card p-4 rise">
             <div class="flex items-center justify-between mb-3">
               <span class="text-xs text-slate-400" data-i18n="fx_amount">金额</span>
@@ -1230,6 +1304,48 @@
   const I18N = window.NEXUS_I18N || {};
   const LANGS = window.NEXUS_LANGS || [{ code: 'en', native: 'English', eng: 'English', dir: 'ltr' }];
   const COUNTRY_LANG = window.NEXUS_COUNTRY_LANG || {};
+
+  const AD_I18N = {
+    en: { ad_kicker: 'NEW USER PASS', ad_title: 'First 3 transfers free', ad_sub: '+0.5% rate boost · limited lane', ad_cta: 'Claim now' },
+    zh: { ad_kicker: '新客专属', ad_title: '前 3 笔手续费免费', ad_sub: '汇率再加 +0.5% · 限时通道', ad_cta: '立即领取' },
+    'zh-TW': { ad_kicker: '新客專屬', ad_title: '前 3 筆手續費免費', ad_sub: '匯率再加 +0.5% · 限時通道', ad_cta: '立即領取' },
+    ja: { ad_kicker: '新規限定', ad_title: '最初の3回手数料無料', ad_sub: 'レート+0.5% · 期間限定', ad_cta: '受け取る' },
+    ko: { ad_kicker: '신규 전용', ad_title: '첫 3회 수수료 무료', ad_sub: '환율 +0.5% · 한정 채널', ad_cta: '지금 받기' },
+    es: { ad_kicker: 'NUEVO USUARIO', ad_title: '3 envíos sin comisión', ad_sub: '+0.5% en tipo · cupo limitado', ad_cta: 'Obtener' },
+    fr: { ad_kicker: 'NOUVEAU CLIENT', ad_title: '3 transferts sans frais', ad_sub: '+0.5% de taux · offre limitée', ad_cta: 'Obtenir' },
+    de: { ad_kicker: 'NEUKUNDE', ad_title: 'Erste 3 Transfers gratis', ad_sub: '+0.5% Kurs · begrenztes Angebot', ad_cta: 'Sichern' },
+    pt: { ad_kicker: 'NOVO UTILIZADOR', ad_title: '3 transferências sem taxa', ad_sub: '+0.5% na taxa · oferta limitada', ad_cta: 'Resgatar' },
+    'pt-BR': { ad_kicker: 'NOVO USUÁRIO', ad_title: '3 transferências sem taxa', ad_sub: '+0.5% na cotação · oferta limitada', ad_cta: 'Resgatar' },
+    ru: { ad_kicker: 'ДЛЯ НОВЫХ', ad_title: '3 перевода без комиссии', ad_sub: '+0.5% к курсу · ограниченно', ad_cta: 'Получить' },
+    ar: { ad_kicker: 'للمستخدمين الجدد', ad_title: 'أول 3 تحويلات بلا رسوم', ad_sub: '+0.5% على السعر · عرض محدود', ad_cta: 'احصل الآن' },
+    hi: { ad_kicker: 'नए उपयोगकर्ता', ad_title: 'पहली 3 ट्रांसफर मुफ़्त', ad_sub: '+0.5% दर बूस्ट · सीमित', ad_cta: 'पाएँ' },
+    id: { ad_kicker: 'PENGGUNA BARU', ad_title: '3 transfer pertama gratis', ad_sub: '+0.5% kurs · kuota terbatas', ad_cta: 'Klaim' },
+    ms: { ad_kicker: 'PENGGUNA BAHARU', ad_title: '3 pindahan pertama percuma', ad_sub: '+0.5% kadar · tawaran terhad', ad_cta: 'Tuntut' },
+    th: { ad_kicker: 'ลูกค้าใหม่', ad_title: 'โอนฟรี 3 ครั้งแรก', ad_sub: '+0.5% อัตรา · จำกัดเวลา', ad_cta: 'รับเลย' },
+    vi: { ad_kicker: 'NGƯỜI MỚI', ad_title: '3 lần chuyển miễn phí', ad_sub: '+0.5% tỷ giá · có hạn', ad_cta: 'Nhận ngay' },
+    it: { ad_kicker: 'NUOVO UTENTE', ad_title: 'Prime 3 rimesse gratis', ad_sub: '+0.5% sul tasso · offerta limitata', ad_cta: 'Ottieni' },
+    nl: { ad_kicker: 'NIEUWE GEBRUIKER', ad_title: 'Eerste 3 transfers gratis', ad_sub: '+0.5% koers · beperkt', ad_cta: 'Claim' },
+    pl: { ad_kicker: 'NOWY UŻYTKOWNIK', ad_title: '3 pierwsze transfery gratis', ad_sub: '+0.5% kursu · limitowane', ad_cta: 'Odbierz' },
+    tr: { ad_kicker: 'YENİ KULLANICI', ad_title: 'İlk 3 transfer ücretsiz', ad_sub: '+0.5% kur · sınırlı', ad_cta: 'Al' },
+    sv: { ad_kicker: 'NY ANVÄNDARE', ad_title: 'Första 3 överföringarna gratis', ad_sub: '+0.5% kurs · begränsat', ad_cta: 'Hämta' },
+    no: { ad_kicker: 'NY BRUKER', ad_title: 'Første 3 overføringer gratis', ad_sub: '+0.5% kurs · begrenset', ad_cta: 'Hent' },
+    da: { ad_kicker: 'NY BRUGER', ad_title: 'Første 3 overførsler gratis', ad_sub: '+0.5% kurs · begrænset', ad_cta: 'Hent' },
+    fi: { ad_kicker: 'UUSI KÄYTTÄJÄ', ad_title: '3 ensimmäistä siirtoa ilmaiseksi', ad_sub: '+0.5% kurssi · rajoitettu', ad_cta: 'Lunasta' },
+    el: { ad_kicker: 'ΝΕΟΣ ΧΡΗΣΤΗΣ', ad_title: '3 πρώτες μεταφορές δωρεάν', ad_sub: '+0.5% ισοτιμία · περιορισμένο', ad_cta: 'Λήψη' },
+    cs: { ad_kicker: 'NOVÝ UŽIVATEL', ad_title: 'První 3 převody zdarma', ad_sub: '+0.5% kurz · omezeno', ad_cta: 'Získat' },
+    ro: { ad_kicker: 'UTILIZATOR NOU', ad_title: 'Primele 3 transferuri gratuite', ad_sub: '+0.5% curs · ofertă limitată', ad_cta: 'Revendică' },
+    hu: { ad_kicker: 'ÚJ FELHASZNÁLÓ', ad_title: 'Első 3 átutalás ingyen', ad_sub: '+0.5% árfolyam · korlátozott', ad_cta: 'Igényeld' },
+    uk: { ad_kicker: 'НОВИМ КОРИСТУВАЧАМ', ad_title: 'Перші 3 перекази без комісії', ad_sub: '+0.5% до курсу · обмежено', ad_cta: 'Отримати' },
+    he: { ad_kicker: 'משתמש חדש', ad_title: '3 העברות ראשונות ללא עמלה', ad_sub: '+0.5% לשער · מוגבל', ad_cta: 'קבלו' },
+    fil: { ad_kicker: 'BAGONG USER', ad_title: 'Unang 3 transfer libre', ad_sub: '+0.5% rate · limited', ad_cta: 'Kunin' },
+    bn: { ad_kicker: 'নতুন ব্যবহারকারী', ad_title: 'প্রথম ৩টি ট্রান্সফার ফ্রি', ad_sub: '+০.৫% রেট · সীমিত', ad_cta: 'নিন' },
+    ur: { ad_kicker: 'نیا صارف', ad_title: 'پہلی 3 منتقلی مفت', ad_sub: '+0.5% ریٹ · محدود', ad_cta: 'حاصل کریں' },
+    fa: { ad_kicker: 'کاربر جدید', ad_title: '۳ انتقال اول بدون کارمزد', ad_sub: '+۰.۵٪ نرخ · محدود', ad_cta: 'دریافت' },
+    sw: { ad_kicker: 'MTUMIAJI MPYA', ad_title: 'Uhamisho 3 wa kwanza bure', ad_sub: '+0.5% kiwango · mdogo', ad_cta: 'Dai' }
+  };
+  Object.keys(AD_I18N).forEach((code) => {
+    I18N[code] = Object.assign({}, I18N[code] || {}, AD_I18N[code]);
+  });
 
   let sendCurrency = CURRENCIES.find(c => c.id === 'US') || CURRENCIES[0];
   let receiveCurrency = CURRENCIES.find(c => c.id === 'DE') || CURRENCIES[2];
