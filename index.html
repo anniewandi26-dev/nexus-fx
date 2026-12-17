@@ -222,7 +222,7 @@
             <div class="text-[10px] uppercase tracking-[0.18em] text-slate-300" data-i18n="brand_tag">International Remittance</div>
           </div>
         </div>
-        <button type="button" id="lang-btn-splash" onclick="openLangModal()" class="px-3 py-1.5 rounded-full bg-black/35 border border-white/15 text-xs max-w-[140px] truncate">Language</button>
+        <button type="button" id="lang-btn-splash" onclick="openLangModal()" class="px-3 py-1.5 rounded-full bg-black/35 border border-white/15 text-xs max-w-[140px] truncate">…</button>
       </div>
 
       <div class="flex-1 flex flex-col items-center justify-center text-center px-2">
@@ -299,7 +299,7 @@
       </div>
       <div class="flex items-center gap-2">
         <span class="px-2 py-1 rounded-full bg-[var(--lime)]/15 text-[var(--lime)] text-[10px] font-bold" data-i18n="header_promo">3笔0费</span>
-        <button type="button" id="lang-btn-app" onclick="openLangModal()" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] max-w-[120px] truncate">Language</button>
+        <button type="button" id="lang-btn-app" onclick="openLangModal()" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] max-w-[120px] truncate">…</button>
       </div>
     </header>
 
@@ -1283,9 +1283,13 @@
     });
     const hint = document.getElementById('lang-ip-hint');
     if (hint) {
-      hint.textContent = langSource === 'ip'
-        ? t('lang_auto_ip')
-        : (langSource === 'manual' ? meta.eng + ' · ' + meta.native : t('lang_auto_ip'));
+      if (langSource === 'ip' && detectedIpCountry) {
+        hint.textContent = t('lang_auto_ip') + ' · ' + detectedIpCountry + ' → ' + meta.code;
+      } else if (langSource === 'manual') {
+        hint.textContent = meta.eng + ' · ' + meta.native;
+      } else {
+        hint.textContent = t('lang_auto_ip');
+      }
     }
   }
 
@@ -1370,8 +1374,17 @@
     return 'en';
   }
 
-  async function detectLanguageByIP() {
-    const controllers = [
+  let detectedIpCountry = '';
+
+  function mapCountryToLang(cc) {
+    cc = String(cc || '').toUpperCase();
+    if (!cc) return '';
+    if (COUNTRY_LANG[cc]) return COUNTRY_LANG[cc];
+    return 'en';
+  }
+
+  async function fetchCountryCodeByIP() {
+    const probes = [
       async () => {
         const r = await fetch('https://get.geojs.io/v1/ip/country.json', { cache: 'no-store' });
         if (!r.ok) throw new Error('geojs');
@@ -1379,10 +1392,10 @@
         return String(j.country || j.country_code || '').toUpperCase();
       },
       async () => {
-        const r = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
-        if (!r.ok) throw new Error('ipapi');
+        const r = await fetch('https://api.country.is/', { cache: 'no-store' });
+        if (!r.ok) throw new Error('country.is');
         const j = await r.json();
-        return String(j.country_code || '').toUpperCase();
+        return String(j.country || '').toUpperCase();
       },
       async () => {
         const r = await fetch('https://ipwho.is/', { cache: 'no-store' });
@@ -1390,29 +1403,92 @@
         const j = await r.json();
         if (j.success === false) throw new Error('ipwho fail');
         return String(j.country_code || '').toUpperCase();
+      },
+      async () => {
+        const r = await fetch('https://cloudflare.com/cdn-cgi/trace', { cache: 'no-store' });
+        if (!r.ok) throw new Error('cf');
+        const text = await r.text();
+        const m = text.match(/(?:^|\n)loc=([A-Z]{2})(?:\n|$)/);
+        if (!m) throw new Error('cf-parse');
+        return m[1];
+      },
+      async () => {
+        const r = await fetch('https://ipapi.co/country_code/', { cache: 'no-store' });
+        if (!r.ok) throw new Error('ipapi');
+        const t = (await r.text()).trim().toUpperCase();
+        if (!/^[A-Z]{2}$/.test(t)) throw new Error('ipapi-parse');
+        return t;
       }
     ];
-    for (const fn of controllers) {
-      try {
-        const cc = await Promise.race([
-          fn(),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4500))
-        ]);
-        if (cc && COUNTRY_LANG[cc]) return COUNTRY_LANG[cc];
-        if (cc) return 'en';
-      } catch (e) { /* try next */ }
-    }
-    return browserLangFallback();
+
+    return await new Promise((resolve, reject) => {
+      let settled = false;
+      let failed = 0;
+      const total = probes.length;
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          reject(new Error('ip-timeout'));
+        }
+      }, 4000);
+
+      probes.forEach((fn) => {
+        fn().then((cc) => {
+          if (settled) return;
+          if (cc && /^[A-Z]{2}$/.test(cc)) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(cc);
+          } else {
+            failed += 1;
+            if (failed >= total && !settled) {
+              settled = true;
+              clearTimeout(timer);
+              reject(new Error('ip-empty'));
+            }
+          }
+        }).catch(() => {
+          failed += 1;
+          if (failed >= total && !settled) {
+            settled = true;
+            clearTimeout(timer);
+            reject(new Error('ip-all-failed'));
+          }
+        });
+      });
+    });
+  }
+
+  async function detectLanguageByIP() {
+    const cc = await fetchCountryCodeByIP();
+    detectedIpCountry = cc;
+    return mapCountryToLang(cc);
   }
 
   async function bootLanguageFromIP() {
+    if (!I18N || !Object.keys(I18N).length) {
+      console.warn('[NEXUS] i18n pack missing');
+      return;
+    }
+    // Paint something immediately so UI never sticks on raw HTML defaults.
+    setLanguage(browserLangFallback(), 'boot');
+    ['lang-btn-splash', 'lang-btn-app'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '…';
+    });
     try {
       const lang = await detectLanguageByIP();
       detectedIpLang = lang;
       setLanguage(lang, 'ip');
+      try {
+        sessionStorage.setItem('nexus_ip_cc', detectedIpCountry);
+        sessionStorage.setItem('nexus_ip_lang', lang);
+      } catch (e) { /* ignore */ }
     } catch (e) {
       detectedIpLang = browserLangFallback();
+      detectedIpCountry = '';
       setLanguage(detectedIpLang, 'ip');
+      console.warn('[NEXUS] IP language fallback', e);
     }
   }
 
@@ -2014,10 +2090,12 @@
     goRemitStep(1);
   }
 
-  if (window.lucide) lucide.createIcons();
-  bootLanguageFromIP().then(() => {
-    if (window.lucide) lucide.createIcons();
-  });
+  try { if (window.lucide) lucide.createIcons(); } catch (e) { /* ignore icon boot errors */ }
+  bootLanguageFromIP()
+    .catch((e) => console.warn('[NEXUS] bootLanguageFromIP', e))
+    .finally(() => {
+      try { if (window.lucide) lucide.createIcons(); } catch (e) { /* ignore */ }
+    });
 </script>
 </body>
 </html>
