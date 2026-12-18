@@ -344,6 +344,17 @@
     <p id="loading-sub" class="text-xs text-slate-400">同步中间市场汇率与合规通道</p>
   </section>
 
+  <!-- CHECK FAIL -->
+  <section id="screen-fail" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center"
+           style="background:radial-gradient(circle at 50% 28%,rgba(248,113,113,.14),transparent 52%),var(--bg);">
+    <div class="w-20 h-20 rounded-full bg-red-500/15 border border-red-400/35 text-red-300 flex items-center justify-center mb-6">
+      <i data-lucide="x" class="w-10 h-10"></i>
+    </div>
+    <h2 class="font-display text-2xl font-bold text-white mb-2" data-i18n="fail_title">核验失败</h2>
+    <p class="text-sm text-slate-400 max-w-[32ch] leading-relaxed mb-8" data-i18n="fail_sub">收款账户未能通过合规核验，请返回检查姓名与银行信息后重试。</p>
+    <button type="button" onclick="backFromFail()" class="w-full max-w-[280px] py-3.5 btn-lime" data-i18n="fail_back">返回修改</button>
+  </section>
+
   <!-- APP -->
   <main id="screen-app" class="hidden flex-1 flex flex-col min-h-screen">
     <div class="bg-[#0F172A] border-b border-white/5 py-1.5 overflow-hidden text-[11px] text-slate-300">
@@ -549,7 +560,7 @@
           </div>
           <div class="flex gap-2">
             <button type="button" onclick="goRemitStep(1)" class="flex-1 py-3 btn-ghost font-bold" data-i18n="back">返回</button>
-            <button type="button" onclick="validateRecipient()" class="flex-[2] py-3 btn-lime" data-i18n="next_kyc">下一步：用途</button>
+            <button type="button" onclick="startRecipientCheck()" class="flex-[2] py-3 btn-lime" data-i18n="next_kyc">下一步：用途</button>
           </div>
         </div>
 
@@ -1347,6 +1358,48 @@
     I18N[code] = Object.assign({}, I18N[code] || {}, AD_I18N[code]);
   });
 
+  const FAIL_I18N = {
+    en: { check_1: 'Verifying recipient identity…', check_2: 'Screening bank account…', check_3: 'Running compliance checks…', check_sub: 'Secure channel · please wait', fail_title: 'Verification failed', fail_sub: 'The recipient account did not pass compliance screening. Go back and review the name and bank details.', fail_back: 'Go back' },
+    zh: { check_1: '正在核验收款人身份…', check_2: '正在筛查银行账户…', check_3: '正在进行合规检查…', check_sub: '安全通道 · 请稍候', fail_title: '核验失败', fail_sub: '收款账户未能通过合规核验，请返回检查姓名与银行信息后重试。', fail_back: '返回修改' },
+    'zh-TW': { check_1: '正在核驗收款人身份…', check_2: '正在篩查銀行帳戶…', check_3: '正在進行合規檢查…', check_sub: '安全通道 · 請稍候', fail_title: '核驗失敗', fail_sub: '收款帳戶未能通過合規核驗，請返回檢查姓名與銀行資訊後重試。', fail_back: '返回修改' },
+    ja: { check_1: '受取人の本人確認中…', check_2: '口座情報を審査中…', check_3: 'コンプライアンス確認中…', check_sub: '安全な接続 · しばらくお待ちください', fail_title: '確認に失敗しました', fail_sub: '受取口座がコンプライアンス審査を通過しませんでした。氏名と銀行情報を確認して再試行してください。', fail_back: '戻る' },
+    ko: { check_1: '수취인 신원 확인 중…', check_2: '은행 계좌 심사 중…', check_3: '컴플라이언스 검사 중…', check_sub: '보안 채널 · 잠시만 기다려 주세요', fail_title: '검증 실패', fail_sub: '수취 계좌가 컴플라이언스 심사를 통과하지 못했습니다. 이름과 은행 정보를 확인한 뒤 다시 시도하세요.', fail_back: '돌아가기' },
+    es: { check_1: 'Verificando identidad del destinatario…', check_2: 'Revisando la cuenta bancaria…', check_3: 'Ejecutando controles de cumplimiento…', check_sub: 'Canal seguro · espere', fail_title: 'Verificación fallida', fail_sub: 'La cuenta del destinatario no superó la revisión de cumplimiento. Vuelva y revise el nombre y los datos bancarios.', fail_back: 'Volver' },
+    fr: { check_1: 'Vérification du bénéficiaire…', check_2: 'Contrôle du compte bancaire…', check_3: 'Contrôles de conformité…', check_sub: 'Canal sécurisé · veuillez patienter', fail_title: 'Échec de la vérification', fail_sub: 'Le compte du bénéficiaire n’a pas passé le contrôle de conformité. Revenez vérifier le nom et les coordonnées bancaires.', fail_back: 'Retour' },
+    de: { check_1: 'Empfängeridentität wird geprüft…', check_2: 'Bankkonto wird geprüft…', check_3: 'Compliance-Prüfung läuft…', check_sub: 'Sichere Verbindung · bitte warten', fail_title: 'Prüfung fehlgeschlagen', fail_sub: 'Das Empfängerkonto hat die Compliance-Prüfung nicht bestanden. Bitte Name und Bankdaten prüfen und erneut versuchen.', fail_back: 'Zurück' },
+    pt: { check_1: 'A verificar a identidade do destinatário…', check_2: 'A analisar a conta bancária…', check_3: 'A executar controlos de conformidade…', check_sub: 'Canal seguro · aguarde', fail_title: 'Verificação falhou', fail_sub: 'A conta do destinatário não passou na verificação de conformidade. Volte e reveja o nome e os dados bancários.', fail_back: 'Voltar' },
+    'pt-BR': { check_1: 'Verificando identidade do destinatário…', check_2: 'Analisando a conta bancária…', check_3: 'Executando verificações de conformidade…', check_sub: 'Canal seguro · aguarde', fail_title: 'Falha na verificação', fail_sub: 'A conta do destinatário não passou na verificação de conformidade. Volte e revise o nome e os dados bancários.', fail_back: 'Voltar' },
+    ru: { check_1: 'Проверка личности получателя…', check_2: 'Проверка банковского счёта…', check_3: 'Проверка соответствия требованиям…', check_sub: 'Защищённый канал · подождите', fail_title: 'Проверка не пройдена', fail_sub: 'Счёт получателя не прошёл проверку соответствия. Вернитесь и проверьте имя и банковские данные.', fail_back: 'Назад' },
+    ar: { check_1: 'جارٍ التحقق من هوية المستلم…', check_2: 'جارٍ فحص الحساب البنكي…', check_3: 'جارٍ إجراء فحوصات الامتثال…', check_sub: 'قناة آمنة · يرجى الانتظار', fail_title: 'فشل التحقق', fail_sub: 'لم يجتز حساب المستلم فحص الامتثال. ارجع وراجع الاسم وبيانات البنك ثم حاول مرة أخرى.', fail_back: 'رجوع' },
+    hi: { check_1: 'प्राप्तकर्ता की पहचान जाँची जा रही है…', check_2: 'बैंक खाते की जाँच…', check_3: 'अनुपालन जाँच चल रही है…', check_sub: 'सुरक्षित चैनल · कृपया प्रतीक्षा करें', fail_title: 'सत्यापन विफल', fail_sub: 'प्राप्तकर्ता खाता अनुपालन जाँच में सफल नहीं हुआ। नाम और बैंक विवरण जाँचकर फिर प्रयास करें।', fail_back: 'वापस जाएँ' },
+    id: { check_1: 'Memverifikasi identitas penerima…', check_2: 'Memeriksa rekening bank…', check_3: 'Menjalankan pemeriksaan kepatuhan…', check_sub: 'Saluran aman · harap tunggu', fail_title: 'Verifikasi gagal', fail_sub: 'Rekening penerima tidak lolos pemeriksaan kepatuhan. Kembali dan periksa nama serta data bank.', fail_back: 'Kembali' },
+    ms: { check_1: 'Mengesahkan identiti penerima…', check_2: 'Menyaring akaun bank…', check_3: 'Menjalankan semakan pematuhan…', check_sub: 'Saluran selamat · sila tunggu', fail_title: 'Pengesahan gagal', fail_sub: 'Akaun penerima tidak lulus semakan pematuhan. Kembali dan semak nama serta butiran bank.', fail_back: 'Kembali' },
+    th: { check_1: 'กำลังยืนยันตัวตนผู้รับ…', check_2: 'กำลังตรวจสอบบัญชีธนาคาร…', check_3: 'กำลังตรวจสอบการปฏิบัติตามกฎ…', check_sub: 'ช่องทางปลอดภัย · กรุณารอสักครู่', fail_title: 'การตรวจสอบไม่สำเร็จ', fail_sub: 'บัญชีผู้รับไม่ผ่านการตรวจสอบความถูกต้อง กรุณากลับไปตรวจชื่อและข้อมูลธนาคารแล้วลองใหม่', fail_back: 'กลับไปแก้ไข' },
+    vi: { check_1: 'Đang xác minh người nhận…', check_2: 'Đang kiểm tra tài khoản ngân hàng…', check_3: 'Đang chạy kiểm tra tuân thủ…', check_sub: 'Kênh bảo mật · vui lòng chờ', fail_title: 'Xác minh thất bại', fail_sub: 'Tài khoản người nhận không vượt qua kiểm tra tuân thủ. Hãy quay lại kiểm tra tên và thông tin ngân hàng.', fail_back: 'Quay lại' },
+    it: { check_1: 'Verifica dell’identità del beneficiario…', check_2: 'Controllo del conto bancario…', check_3: 'Controlli di conformità in corso…', check_sub: 'Canale sicuro · attendere', fail_title: 'Verifica non riuscita', fail_sub: 'Il conto del beneficiario non ha superato il controllo di conformità. Torna indietro e rivedi nome e dati bancari.', fail_back: 'Indietro' },
+    nl: { check_1: 'Identiteit van ontvanger controleren…', check_2: 'Bankrekening controleren…', check_3: 'Compliancecontroles uitvoeren…', check_sub: 'Beveiligd kanaal · even geduld', fail_title: 'Verificatie mislukt', fail_sub: 'De ontvangerrekening is niet door de compliancecontrole gekomen. Ga terug en controleer naam en bankgegevens.', fail_back: 'Terug' },
+    pl: { check_1: 'Weryfikacja tożsamości odbiorcy…', check_2: 'Sprawdzanie konta bankowego…', check_3: 'Kontrole zgodności w toku…', check_sub: 'Bezpieczny kanał · proszę czekać', fail_title: 'Weryfikacja nie powiodła się', fail_sub: 'Konto odbiorcy nie przeszło kontroli zgodności. Wróć i sprawdź imię oraz dane bankowe.', fail_back: 'Wróć' },
+    tr: { check_1: 'Alıcı kimliği doğrulanıyor…', check_2: 'Banka hesabı inceleniyor…', check_3: 'Uyumluluk kontrolleri yapılıyor…', check_sub: 'Güvenli kanal · lütfen bekleyin', fail_title: 'Doğrulama başarısız', fail_sub: 'Alıcı hesabı uyumluluk kontrolünden geçemedi. Geri dönüp adı ve banka bilgilerini kontrol edin.', fail_back: 'Geri dön' },
+    sv: { check_1: 'Verifierar mottagarens identitet…', check_2: 'Granskar bankkonto…', check_3: 'Kör efterlevnadskontroller…', check_sub: 'Säker kanal · vänta', fail_title: 'Verifieringen misslyckades', fail_sub: 'Mottagarkontot klarade inte efterlevnadskontrollen. Gå tillbaka och kontrollera namn och bankuppgifter.', fail_back: 'Tillbaka' },
+    no: { check_1: 'Verifiserer mottakerens identitet…', check_2: 'Sjekker bankkonto…', check_3: 'Kjører samsvarskontroller…', check_sub: 'Sikker kanal · vennligst vent', fail_title: 'Verifisering mislyktes', fail_sub: 'Mottakerkontoen besto ikke samsvarskontrollen. Gå tilbake og sjekk navn og bankdetaljer.', fail_back: 'Tilbake' },
+    da: { check_1: 'Bekræfter modtagerens identitet…', check_2: 'Tjekker bankkonto…', check_3: 'Kører compliance-tjek…', check_sub: 'Sikker kanal · vent venligst', fail_title: 'Verificering mislykkedes', fail_sub: 'Modtagerkontoen bestod ikke compliance-tjekket. Gå tilbage og tjek navn og bankoplysninger.', fail_back: 'Tilbage' },
+    fi: { check_1: 'Vahvistetaan vastaanottajan henkilöllisyys…', check_2: 'Tarkistetaan pankkitiliä…', check_3: 'Suoritetaan vaatimustenmukaisuustarkistus…', check_sub: 'Suojattu yhteys · odota', fail_title: 'Tarkistus epäonnistui', fail_sub: 'Vastaanottajan tili ei läpäissyt vaatimustenmukaisuustarkistusta. Palaa ja tarkista nimi sekä pankkitiedot.', fail_back: 'Takaisin' },
+    el: { check_1: 'Επαλήθευση ταυτότητας παραλήπτη…', check_2: 'Έλεγχος τραπεζικού λογαριασμού…', check_3: 'Έλεγχοι συμμόρφωσης…', check_sub: 'Ασφαλές κανάλι · περιμένετε', fail_title: 'Η επαλήθευση απέτυχε', fail_sub: 'Ο λογαριασμός παραλήπτη δεν πέρασε τον έλεγχο συμμόρφωσης. Επιστρέψτε και ελέγξτε όνομα και τραπεζικά στοιχεία.', fail_back: 'Επιστροφή' },
+    cs: { check_1: 'Ověřování totožnosti příjemce…', check_2: 'Kontrola bankovního účtu…', check_3: 'Probíhá kontrola souladu…', check_sub: 'Zabezpečený kanál · čekejte', fail_title: 'Ověření se nezdařilo', fail_sub: 'Účet příjemce neprošel kontrolou souladu. Vraťte se a zkontrolujte jméno a bankovní údaje.', fail_back: 'Zpět' },
+    ro: { check_1: 'Se verifică identitatea destinatarului…', check_2: 'Se verifică contul bancar…', check_3: 'Se rulează verificările de conformitate…', check_sub: 'Canal securizat · așteptați', fail_title: 'Verificare eșuată', fail_sub: 'Contul destinatarului nu a trecut verificarea de conformitate. Reveniți și verificați numele și datele bancare.', fail_back: 'Înapoi' },
+    hu: { check_1: 'A címzett azonosságának ellenőrzése…', check_2: 'Bankszámla ellenőrzése…', check_3: 'Megfelelőségi ellenőrzés…', check_sub: 'Biztonságos csatorna · várjon', fail_title: 'Az ellenőrzés sikertelen', fail_sub: 'A címzett számlája nem ment át a megfelelőségi ellenőrzésen. Lépjen vissza, és ellenőrizze a nevet és a banki adatokat.', fail_back: 'Vissza' },
+    uk: { check_1: 'Перевірка особи одержувача…', check_2: 'Перевірка банківського рахунку…', check_3: 'Перевірка відповідності…', check_sub: 'Захищений канал · зачекайте', fail_title: 'Перевірку не пройдено', fail_sub: 'Рахунок одержувача не пройшов перевірку відповідності. Поверніться та перевірте ім’я і банківські дані.', fail_back: 'Назад' },
+    he: { check_1: 'מאמתים את זהות הנמען…', check_2: 'בודקים את חשבון הבנק…', check_3: 'מבצעים בדיקות ציות…', check_sub: 'ערוץ מאובטח · אנא המתינו', fail_title: 'האימות נכשל', fail_sub: 'חשבון הנמען לא עבר את בדיקת הציות. חזרו ובדקו את השם ופרטי הבנק.', fail_back: 'חזרה' },
+    fil: { check_1: 'Sinusuri ang pagkakakilanlan ng tatanggap…', check_2: 'Sinusuri ang bank account…', check_3: 'Ginagawa ang compliance checks…', check_sub: 'Secure channel · maghintay', fail_title: 'Nabigo ang verification', fail_sub: 'Hindi pumasa ang account ng tatanggap sa compliance screening. Bumalik at suriin ang pangalan at bank details.', fail_back: 'Bumalik' },
+    bn: { check_1: 'প্রাপকের পরিচয় যাচাই হচ্ছে…', check_2: 'ব্যাংক অ্যাকাউন্ট পরীক্ষা…', check_3: 'কমপ্লায়েন্স পরীক্ষা চলছে…', check_sub: 'নিরাপদ চ্যানেল · অপেক্ষা করুন', fail_title: 'যাচাই ব্যর্থ', fail_sub: 'প্রাপকের অ্যাকাউন্ট কমপ্লায়েন্স পরীক্ষায় উত্তীর্ণ হয়নি। ফিরে গিয়ে নাম ও ব্যাংকের তথ্য পরীক্ষা করুন।', fail_back: 'ফিরে যান' },
+    ur: { check_1: 'وصول کنندہ کی شناخت کی تصدیق…', check_2: 'بینک اکاؤنٹ کی جانچ…', check_3: 'تعمیل کی جانچ جاری ہے…', check_sub: 'محفوظ چینل · براہ کرم انتظار کریں', fail_title: 'تصدیق ناکام', fail_sub: 'وصول کنندہ کا اکاؤنٹ تعمیل کی جانچ میں کامیاب نہیں ہوا۔ واپس جائیں اور نام و بینک تفصیلات چیک کریں۔', fail_back: 'واپس' },
+    fa: { check_1: 'در حال احراز هویت گیرنده…', check_2: 'در حال بررسی حساب بانکی…', check_3: 'در حال اجرای کنترل‌های انطباق…', check_sub: 'کانال امن · لطفاً صبر کنید', fail_title: 'احراز هویت ناموفق', fail_sub: 'حساب گیرنده از غربالگری انطباق عبور نکرد. بازگردید و نام و اطلاعات بانکی را بررسی کنید.', fail_back: 'بازگشت' },
+    sw: { check_1: 'Inathibitisha utambulisho wa mpokeaji…', check_2: 'Inachunguza akaunti ya benki…', check_3: 'Inafanya ukaguzi wa uzingatiaji…', check_sub: 'Njia salama · tafadhali subiri', fail_title: 'Uthibitisho umeshindikana', fail_sub: 'Akaunti ya mpokeaji haikupita ukaguzi wa uzingatiaji. Rudi na uangalie jina na maelezo ya benki.', fail_back: 'Rudi' }
+  };
+  Object.keys(FAIL_I18N).forEach((code) => {
+    I18N[code] = Object.assign({}, I18N[code] || {}, FAIL_I18N[code]);
+  });
+
   let sendCurrency = CURRENCIES.find(c => c.id === 'US') || CURRENCIES[0];
   let receiveCurrency = CURRENCIES.find(c => c.id === 'DE') || CURRENCIES[2];
 
@@ -1856,16 +1909,59 @@
       '<div class="mt-3"><label class="field-label">' + t('bank_routing') + '</label><input id="bank-routing" class="field" /></div>';
   }
 
-  function validateRecipient() {
-    const name = (document.getElementById('r-name').value || '').trim();
-    const rel = document.getElementById('r-relation').value;
-    const bank = (document.getElementById('bank-name')?.value || '').trim();
-    const acct = (document.getElementById('bank-account')?.value || '').trim();
-    if (!name || !rel || !bank || !acct) {
-      alert(t('alert_recipient'));
-      return;
+  function startRecipientCheck() {
+    const app = document.getElementById('screen-app');
+    const loading = document.getElementById('screen-loading');
+    const fail = document.getElementById('screen-fail');
+    const ring = document.getElementById('loading-ring');
+    const title = document.getElementById('loading-title');
+    const sub = document.getElementById('loading-sub');
+    app.classList.add('hidden');
+    fail.classList.add('hidden');
+    loading.classList.remove('hidden');
+    if (ring) ring.style.strokeDashoffset = '326.72';
+    const stages = [t('check_1'), t('check_2'), t('check_3')];
+    const start = performance.now();
+    const dur = 10000;
+    function frame(now) {
+      const p = Math.min(1, (now - start) / dur);
+      if (ring) ring.style.strokeDashoffset = String(326.72 * (1 - p));
+      if (title) title.textContent = stages[Math.min(2, Math.floor(p * 3))];
+      if (sub) sub.textContent = t('check_sub');
+      if (p < 1) requestAnimationFrame(frame);
+      else {
+        loading.classList.add('hidden');
+        fail.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
     }
-    goRemitStep(3);
+    requestAnimationFrame(frame);
+  }
+
+  function backFromFail() {
+    const saved = {
+      name: document.getElementById('r-name')?.value || '',
+      rel: document.getElementById('r-relation')?.value || '',
+      bank: document.getElementById('bank-name')?.value || '',
+      acct: document.getElementById('bank-account')?.value || '',
+      swift: document.getElementById('bank-swift')?.value || '',
+      routing: document.getElementById('bank-routing')?.value || ''
+    };
+    document.getElementById('screen-fail').classList.add('hidden');
+    document.getElementById('screen-app').classList.remove('hidden');
+    showPage('remit');
+    goRemitStep(2);
+    if (document.getElementById('r-name')) document.getElementById('r-name').value = saved.name;
+    if (document.getElementById('r-relation')) document.getElementById('r-relation').value = saved.rel;
+    if (document.getElementById('bank-name')) document.getElementById('bank-name').value = saved.bank;
+    if (document.getElementById('bank-account')) document.getElementById('bank-account').value = saved.acct;
+    if (document.getElementById('bank-swift')) document.getElementById('bank-swift').value = saved.swift;
+    if (document.getElementById('bank-routing')) document.getElementById('bank-routing').value = saved.routing;
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function validateRecipient() {
+    startRecipientCheck();
   }
 
   function renderPurposeJobFreq() {
