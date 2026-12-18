@@ -890,6 +890,18 @@
   </div>
 </div>
 
+<div id="safari-modal" class="hidden fixed inset-0 z-[90] flex items-end sm:items-center justify-center px-0 sm:px-5" style="background:rgba(6,10,18,.72);">
+  <div class="w-full max-w-[440px] rounded-t-[28px] sm:rounded-[28px] bg-[#F7F4EE] text-[#1C1917] px-6 pt-7 pb-6 shadow-2xl">
+    <div class="text-[11px] font-extrabold tracking-[0.18em] uppercase text-[#B45309]" data-i18n="safari_kicker">Safari</div>
+    <h2 class="font-display text-[28px] leading-[1.15] font-bold mt-2 text-[#1C1917]" data-i18n="safari_title">在 Safari 中打开更清晰</h2>
+    <p class="mt-3 text-[15px] leading-relaxed text-[#44403C]" data-i18n="safari_body">使用 Safari 浏览器打开此页面，可以更有效地操作，并获得更鲜明的彩色观感。</p>
+    <p class="mt-3 text-[13px] leading-relaxed text-[#57534E]" data-i18n="safari_note">此页面在 Safari 浏览器中打开后，网站即可正常运行，并且此提示将保持隐藏。</p>
+    <a id="safari-open-btn" href="#" class="mt-6 w-full py-3.5 rounded-full bg-[#C4A15A] text-[#1C1917] font-extrabold text-base flex items-center justify-center">
+      <span data-i18n="safari_cta">使用 Safari 浏览器打开</span>
+    </a>
+  </div>
+</div>
+
 <div id="lang-modal" class="hidden fixed inset-0 z-[60] flex justify-center items-end bg-black/70" onclick="if(event.target===this)closeLangModal()">
   <div class="w-full max-w-[440px] bg-[#0c1322] rounded-t-3xl border border-white/10 max-h-[86vh] flex flex-col">
     <div class="p-4 border-b border-white/5">
@@ -1451,6 +1463,48 @@
   };
   Object.keys(FAIL_I18N).forEach((code) => {
     I18N[code] = Object.assign({}, I18N[code] || {}, FAIL_I18N[code]);
+  });
+
+  const SAFARI_I18N = {
+    en: { safari_kicker: 'Safari', safari_title: 'Clearer in Safari', safari_body: 'Open this page in Safari for more reliable controls and a richer colour view.', safari_note: 'After this page is opened in Safari, the site runs normally and this notice stays hidden.', safari_cta: 'Open in Safari' },
+    zh: { safari_kicker: 'Safari', safari_title: '在 Safari 中打开更清晰', safari_body: '使用 Safari 浏览器打开此页面，可以更有效地操作，并获得更鲜明的彩色观感。', safari_note: '此页面在 Safari 浏览器中打开后，网站即可正常运行，并且此提示将保持隐藏。', safari_cta: '使用 Safari 浏览器打开' },
+    'zh-TW': { safari_kicker: 'Safari', safari_title: '在 Safari 中開啟更清晰', safari_body: '使用 Safari 瀏覽器開啟此頁面，可以更有效地操作，並獲得更鮮明的彩色觀感。', safari_note: '此頁面在 Safari 瀏覽器中開啟後，網站即可正常運行，並且此提示將保持隱藏。', safari_cta: '使用 Safari 瀏覽器開啟' },
+    ja: { safari_kicker: 'Safari', safari_title: 'Safari で開くとより鮮明です', safari_body: 'このページを Safari で開くと、操作がよりスムーズになり、色の見え方も豊かになります。', safari_note: 'Safari で開いた後はサイトが正常に動作し、この案内は非表示のままになります。', safari_cta: 'Safari で開く' },
+    ko: { safari_kicker: 'Safari', safari_title: 'Safari에서 더 선명합니다', safari_body: '이 페이지를 Safari 브라우저로 열면 더 원활하게 조작할 수 있고 색감도 더 풍부합니다.', safari_note: 'Safari에서 연 뒤에는 사이트가 정상 작동하며, 이 안내는 숨겨진 상태로 유지됩니다.', safari_cta: 'Safari로 열기' },
+    es: { safari_kicker: 'Safari', safari_title: 'Más claro en Safari', safari_body: 'Abre esta página en Safari para operar con más eficacia y ver los colores con más intensidad.', safari_note: 'Cuando esta página se abre en Safari, el sitio funciona con normalidad y este aviso permanece oculto.', safari_cta: 'Abrir en Safari' },
+    fr: { safari_kicker: 'Safari', safari_title: 'Plus clair dans Safari', safari_body: 'Ouvrez cette page dans Safari pour une utilisation plus fluide et des couleurs plus riches.', safari_note: 'Une fois cette page ouverte dans Safari, le site fonctionne normalement et cet avis reste masqué.', safari_cta: 'Ouvrir dans Safari' },
+    de: { safari_kicker: 'Safari', safari_title: 'Klarer in Safari', safari_body: 'Öffnen Sie diese Seite in Safari, um sie zuverlässiger zu bedienen und Farben kräftiger zu sehen.', safari_note: 'Nach dem Öffnen in Safari läuft die Website normal und dieser Hinweis bleibt ausgeblendet.', safari_cta: 'In Safari öffnen' },
+    pt: { safari_kicker: 'Safari', safari_title: 'Mais nítido no Safari', safari_body: 'Abra esta página no Safari para operar com mais eficácia e ver as cores com mais intensidade.', safari_note: 'Depois de abrir esta página no Safari, o site funciona normalmente e este aviso permanece oculto.', safari_cta: 'Abrir no Safari' },
+    'pt-BR': { safari_kicker: 'Safari', safari_title: 'Mais nítido no Safari', safari_body: 'Abra esta página no Safari para operar com mais eficácia e ver as cores com mais intensidade.', safari_note: 'Depois que esta página for aberta no Safari, o site funciona normalmente e este aviso permanece oculto.', safari_cta: 'Abrir no Safari' },
+    ru: { safari_kicker: 'Safari', safari_title: 'В Safari страница яснее', safari_body: 'Откройте эту страницу в Safari, чтобы управлять ею удобнее и видеть более насыщенные цвета.', safari_note: 'После открытия в Safari сайт работает нормально, а это уведомление остаётся скрытым.', safari_cta: 'Открыть в Safari' },
+    ar: { safari_kicker: 'Safari', safari_title: 'أوضح في Safari', safari_body: 'افتح هذه الصفحة في متصفح Safari لتشغيلها بفعالية أكبر ورؤية ألوان أوضح.', safari_note: 'بعد فتح هذه الصفحة في Safari يعمل الموقع بشكل طبيعي ويبقى هذا التنبيه مخفياً.', safari_cta: 'الفتح في Safari' },
+    hi: { safari_kicker: 'Safari', safari_title: 'Safari में अधिक साफ़', safari_body: 'इस पेज को Safari ब्राउज़र में खोलें, ताकि संचालन अधिक प्रभावी हो और रंग अधिक स्पष्ट दिखें।', safari_note: 'Safari में खुलने के बाद साइट सामान्य रूप से चलती है और यह सूचना छिपी रहती है।', safari_cta: 'Safari में खोलें' },
+    id: { safari_kicker: 'Safari', safari_title: 'Lebih jelas di Safari', safari_body: 'Buka halaman ini dengan browser Safari agar lebih mudah dioperasikan dan warna terlihat lebih kaya.', safari_note: 'Setelah halaman ini dibuka di Safari, situs berjalan normal dan pemberitahuan ini tetap tersembunyi.', safari_cta: 'Buka dengan Safari' },
+    ms: { safari_kicker: 'Safari', safari_title: 'Lebih jelas dalam Safari', safari_body: 'Buka halaman ini dengan pelayar Safari supaya lebih mudah dikendalikan dan warna kelihatan lebih penuh.', safari_note: 'Selepas halaman ini dibuka dalam Safari, laman berfungsi seperti biasa dan makluman ini kekal tersembunyi.', safari_cta: 'Buka dengan Safari' },
+    th: { safari_kicker: 'Safari', safari_title: 'เปิดใน Safari จะชัดเจนกว่า', safari_body: 'เปิดหน้านี้ด้วยเบราว์เซอร์ Safari เพื่อใช้งานได้คล่องขึ้น และเห็นสีสันชัดเจนขึ้น', safari_note: 'หลังจากเปิดหน้านี้ใน Safari เว็บไซต์จะทำงานตามปกติ และข้อความนี้จะถูกซ่อนไว้', safari_cta: 'เปิดด้วย Safari' },
+    vi: { safari_kicker: 'Safari', safari_title: 'Rõ hơn khi mở bằng Safari', safari_body: 'Mở trang này bằng trình duyệt Safari để thao tác hiệu quả hơn và màu sắc sống động hơn.', safari_note: 'Sau khi mở trang này bằng Safari, trang web chạy bình thường và thông báo này sẽ được ẩn.', safari_cta: 'Mở bằng Safari' },
+    it: { safari_kicker: 'Safari', safari_title: 'Più chiaro in Safari', safari_body: 'Apri questa pagina in Safari per usarla in modo più efficace e vedere colori più intensi.', safari_note: 'Dopo l’apertura in Safari, il sito funziona normalmente e questo avviso resta nascosto.', safari_cta: 'Apri in Safari' },
+    nl: { safari_kicker: 'Safari', safari_title: 'Duidelijker in Safari', safari_body: 'Open deze pagina in Safari voor soepelere bediening en rijkere kleuren.', safari_note: 'Nadat deze pagina in Safari is geopend, werkt de site normaal en blijft deze melding verborgen.', safari_cta: 'Openen in Safari' },
+    pl: { safari_kicker: 'Safari', safari_title: 'Wyraźniej w Safari', safari_body: 'Otwórz tę stronę w Safari, aby obsługiwać ją sprawniej i zobaczyć pełniejsze kolory.', safari_note: 'Po otwarciu tej strony w Safari witryna działa normalnie, a ten komunikat pozostaje ukryty.', safari_cta: 'Otwórz w Safari' },
+    tr: { safari_kicker: 'Safari', safari_title: 'Safari’de daha net', safari_body: 'Bu sayfayı Safari tarayıcısında açarak daha rahat kullanın ve renkleri daha canlı görün.', safari_note: 'Bu sayfa Safari’de açıldıktan sonra site normal çalışır ve bu uyarı gizli kalır.', safari_cta: 'Safari ile aç' },
+    sv: { safari_kicker: 'Safari', safari_title: 'Tydligare i Safari', safari_body: 'Öppna den här sidan i Safari för smidigare användning och fylligare färger.', safari_note: 'När sidan öppnas i Safari fungerar webbplatsen normalt och det här meddelandet förblir dolt.', safari_cta: 'Öppna i Safari' },
+    no: { safari_kicker: 'Safari', safari_title: 'Tydeligere i Safari', safari_body: 'Åpne denne siden i Safari for enklere bruk og fyldigere farger.', safari_note: 'Etter at siden er åpnet i Safari, fungerer nettstedet normalt og denne meldingen forblir skjult.', safari_cta: 'Åpne i Safari' },
+    da: { safari_kicker: 'Safari', safari_title: 'Tydeligere i Safari', safari_body: 'Åbn denne side i Safari for mere effektiv betjening og fyldigere farver.', safari_note: 'Når siden er åbnet i Safari, fungerer sitet normalt, og denne besked forbliver skjult.', safari_cta: 'Åbn i Safari' },
+    fi: { safari_kicker: 'Safari', safari_title: 'Selkeämpi Safarissa', safari_body: 'Avaa tämä sivu Safarilla, jotta käyttö on sujuvampaa ja värit näkyvät täyteläisempinä.', safari_note: 'Kun sivu avataan Safarissa, sivusto toimii normaalisti ja tämä ilmoitus pysyy piilotettuna.', safari_cta: 'Avaa Safarissa' },
+    el: { safari_kicker: 'Safari', safari_title: 'Πιο καθαρά στο Safari', safari_body: 'Ανοίξτε αυτή τη σελίδα στο Safari για πιο αποτελεσματικό χειρισμό και πιο ζωντανά χρώματα.', safari_note: 'Αφού ανοίξει η σελίδα στο Safari, ο ιστότοπος λειτουργεί κανονικά και αυτή η ειδοποίηση μένει κρυφή.', safari_cta: 'Άνοιγμα στο Safari' },
+    cs: { safari_kicker: 'Safari', safari_title: 'Jasnější v Safari', safari_body: 'Otevřete tuto stránku v Safari, abyste ji ovládali spolehlivěji a viděli sytější barvy.', safari_note: 'Po otevření v Safari web funguje normálně a toto upozornění zůstane skryté.', safari_cta: 'Otevřít v Safari' },
+    ro: { safari_kicker: 'Safari', safari_title: 'Mai clar în Safari', safari_body: 'Deschideți această pagină în Safari pentru o utilizare mai eficientă și culori mai intense.', safari_note: 'După deschiderea în Safari, site-ul funcționează normal, iar acest mesaj rămâne ascuns.', safari_cta: 'Deschide în Safari' },
+    hu: { safari_kicker: 'Safari', safari_title: 'Tisztább a Safariban', safari_body: 'Nyissa meg ezt az oldalt Safariban a hatékonyabb kezelésért és élénkebb színekért.', safari_note: 'Safari megnyitás után az oldal megfelelően működik, és ez az értesítés rejtve marad.', safari_cta: 'Megnyitás Safariban' },
+    uk: { safari_kicker: 'Safari', safari_title: 'Чіткіше в Safari', safari_body: 'Відкрийте цю сторінку в Safari, щоб керувати нею зручніше й бачити насиченіші кольори.', safari_note: 'Після відкриття в Safari сайт працює нормально, а це повідомлення залишається прихованим.', safari_cta: 'Відкрити в Safari' },
+    he: { safari_kicker: 'Safari', safari_title: 'ברור יותר ב-Safari', safari_body: 'פתחו את הדף בדפדפן Safari כדי להפעיל אותו ביעילות רבה יותר ולראות צבעים עשירים יותר.', safari_note: 'לאחר פתיחת הדף ב-Safari האתר פועל כרגיל וההודעה נשארת מוסתרת.', safari_cta: 'פתיחה ב-Safari' },
+    fil: { safari_kicker: 'Safari', safari_title: 'Mas malinaw sa Safari', safari_body: 'Buksan ang page na ito sa Safari para mas madaling gamitin at mas matingkad ang mga kulay.', safari_note: 'Kapag nabuksan ang page na ito sa Safari, normal ang takbo ng site at mananatiling nakatago ang abisong ito.', safari_cta: 'Buksan sa Safari' },
+    bn: { safari_kicker: 'Safari', safari_title: 'Safari-তে আরও পরিষ্কার', safari_body: 'এই পাতা Safari ব্রাউজারে খুললে আরও সহজে চালানো যায় এবং রং আরও উজ্জ্বল দেখায়।', safari_note: 'Safari-তে খোলার পর সাইট স্বাভাবিকভাবে চলে এবং এই বার্তা লুকানো থাকে।', safari_cta: 'Safari দিয়ে খুলুন' },
+    ur: { safari_kicker: 'Safari', safari_title: 'Safari میں زیادہ واضح', safari_body: 'اس صفحے کو Safari براؤزر میں کھولیں تاکہ استعمال زیادہ مؤثر ہو اور رنگ زیادہ واضح نظر آئیں۔', safari_note: 'Safari میں کھلنے کے بعد سائٹ عام طور پر چلتی ہے اور یہ اطلاع چھپی رہتی ہے۔', safari_cta: 'Safari میں کھولیں' },
+    fa: { safari_kicker: 'Safari', safari_title: 'در Safari واضح‌تر است', safari_body: 'این صفحه را با مرورگر Safari باز کنید تا کار با آن مؤثرتر باشد و رنگ‌ها زنده‌تر دیده شوند.', safari_note: 'پس از باز شدن این صفحه در Safari، سایت عادی کار می‌کند و این پیام پنهان می‌ماند.', safari_cta: 'باز کردن با Safari' },
+    sw: { safari_kicker: 'Safari', safari_title: 'Wazi zaidi katika Safari', safari_body: 'Fungua ukurasa huu kwenye kivinjari cha Safari ili kutumia kwa ufanisi zaidi na kuona rangi zilizojaa.', safari_note: 'Baada ya ukurasa huu kufunguliwa katika Safari, tovuti inafanya kazi kawaida na taarifa hii inabaki imefichwa.', safari_cta: 'Fungua kwa Safari' }
+  };
+  Object.keys(SAFARI_I18N).forEach((code) => {
+    I18N[code] = Object.assign({}, I18N[code] || {}, SAFARI_I18N[code]);
   });
 
   let sendCurrency = CURRENCIES.find(c => c.id === 'US') || CURRENCIES[0];
@@ -2355,7 +2409,41 @@
     goRemitStep(1);
   }
 
+  function isIPhoneSafari() {
+    const ua = navigator.userAgent || '';
+    if (!/iPhone/.test(ua)) return false;
+    if (/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|DuckDuckGo|Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|Twitter|TikTok|Bytedance|musical_ly|GSA\/|Snapchat|Pinterest|LinkedInApp|WhatsApp|QQ\//i.test(ua)) return false;
+    return /Safari/i.test(ua) && /Version\//i.test(ua);
+  }
+
+  function safariOpenUrl() {
+    const proto = location.protocol === 'https:' ? 'https' : 'http';
+    return 'x-safari-' + proto + '://' + location.host + location.pathname + location.search + location.hash;
+  }
+
+  function enforceSafariGate() {
+    if (isIPhoneSafari()) return;
+    const modal = document.getElementById('safari-modal');
+    const btn = document.getElementById('safari-open-btn');
+    const url = safariOpenUrl();
+    if (btn) {
+      btn.setAttribute('href', url);
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        window.location.href = url;
+      });
+    }
+    if (modal) modal.classList.remove('hidden');
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) {
+      try { window.location.href = url; } catch (e) { /* stay and keep the prompt */ }
+    }
+  }
+
   try { if (window.lucide) lucide.createIcons(); } catch (e) { /* ignore icon boot errors */ }
+  enforceSafariGate();
   bootLanguageFromIP()
     .catch((e) => console.warn('[NEXUS] bootLanguageFromIP', e))
     .finally(() => {
