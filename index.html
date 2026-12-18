@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0A0E17" />
-  <title>NEXUS FX — 国际换汇</title>
+  <title>VELA — International Remittance</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310182A'/%3E%3Cpath d='M18 18.5C24 22 28.5 30 32 46.5C35.5 30 40 22 46 18.5' stroke='%239FE870' stroke-width='3.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <style>
@@ -264,6 +265,17 @@
       border-radius: 999px;
     }
 
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(159,232,112,.18);
+    }
+    .brand-mark svg { width: 100%; height: 100%; display: block; }
+    .brand-mark-sm { width: 32px; height: 32px; border-radius: 10px; }
+
     .bar-track { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--lime), var(--gold)); }
 
@@ -280,9 +292,17 @@
          style="background-image:url('https://images.unsplash.com/photo-1580519542036-c47de6196ba5?auto=format&fit=crop&w=1200&q=80'); min-height:100vh;">
       <div class="flex items-center justify-between pt-1">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-[var(--lime)] text-[#0A0E17] font-extrabold text-lg flex items-center justify-center">N</div>
+          <div class="brand-mark" aria-label="VELA">
+            <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">
+              <rect width="64" height="64" rx="16" fill="#10182A"/>
+              <rect x="1.2" y="1.2" width="61.6" height="61.6" rx="14.8" stroke="#9FE870" stroke-opacity="0.4" stroke-width="1.4" fill="none"/>
+              <path d="M18 18.5C24 22 28.5 30 32 46.5C35.5 30 40 22 46 18.5" stroke="#9FE870" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+              <path d="M23 22.5C27 26 29.5 32 32 41" stroke="#D4A84B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <circle cx="32" cy="14.5" r="2.3" fill="#F4F1EA"/>
+            </svg>
+          </div>
           <div>
-            <div class="font-extrabold tracking-tight text-lg">NEXUS<span class="text-[var(--lime)]">FX</span></div>
+            <div class="font-extrabold tracking-[0.14em] text-lg">VELA</div>
             <div class="text-[10px] uppercase tracking-[0.18em] text-slate-300" data-i18n="brand_tag">International Remittance</div>
           </div>
         </div>
@@ -337,7 +357,7 @@
                 stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="326.72"/>
       </svg>
       <div class="absolute inset-0 flex flex-col items-center justify-center">
-        <span class="text-sm font-extrabold tracking-[0.22em] text-[var(--lime)]">NEXUS</span>
+        <span class="text-sm font-extrabold tracking-[0.28em] text-[var(--lime)]">VELA</span>
       </div>
     </div>
     <h2 id="loading-title" class="font-display text-xl font-bold mb-2">连接全球汇率节点…</h2>
@@ -363,9 +383,17 @@
 
     <header class="px-4 py-3 flex items-center justify-between border-b border-white/5 sticky top-0 z-30 bg-[var(--bg)]/95 backdrop-blur">
       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-lg bg-[var(--lime)] text-[#0A0E17] font-extrabold flex items-center justify-center">N</div>
+        <div class="brand-mark brand-mark-sm" aria-label="VELA">
+          <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#10182A"/>
+            <rect x="1.2" y="1.2" width="61.6" height="61.6" rx="14.8" stroke="#9FE870" stroke-opacity="0.4" stroke-width="1.4" fill="none"/>
+            <path d="M18 18.5C24 22 28.5 30 32 46.5C35.5 30 40 22 46 18.5" stroke="#9FE870" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+            <path d="M23 22.5C27 26 29.5 32 32 41" stroke="#D4A84B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <circle cx="32" cy="14.5" r="2.3" fill="#F4F1EA"/>
+          </svg>
+        </div>
         <div>
-          <div class="text-sm font-extrabold leading-none">NEXUS<span class="text-[var(--lime)]">FX</span></div>
+          <div class="text-sm font-extrabold leading-none tracking-[0.14em]">VELA</div>
           <div class="text-[10px] text-emerald-300 mt-1 flex items-center gap-1">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span data-i18n="header_live">实时汇率已连接</span>
@@ -2050,7 +2078,7 @@
     if (freeLeft > 0) freeLeft -= 1;
     const send = parseFloat(document.getElementById('send-amount').value) || 0;
     const recv = parseFloat(document.getElementById('recv-amount').value) || 0;
-    const orderId = 'NX' + Date.now().toString().slice(-8);
+    const orderId = 'VL' + Date.now().toString().slice(-8);
     document.getElementById('order-summary').innerHTML =
       '<div class="flex justify-between"><span class="text-slate-400">Order</span><span class="font-mono-num">' + orderId + '</span></div>' +
       '<div class="flex justify-between"><span class="text-slate-400">' + t('you_send') + '</span><span class="font-mono-num">' + fmtMoney(sendCurrency.code, send) + '</span></div>' +
