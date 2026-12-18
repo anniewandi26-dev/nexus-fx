@@ -274,6 +274,30 @@
       box-shadow: 0 0 18px rgba(159,232,112,.18);
     }
     .brand-mark svg { width: 100%; height: 100%; display: block; }
+
+    .load-screen {
+      position: relative;
+      overflow: hidden;
+      background-color: #1a2438;
+      background-image:
+        linear-gradient(180deg, rgba(16,28,46,.16) 0%, rgba(14,24,40,.26) 50%, rgba(12,20,34,.34) 100%),
+        url('./assets/vela-loading-bg.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+    .load-screen .load-panel {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 280px);
+      padding: 28px 22px 24px;
+      border-radius: 28px;
+      background: rgba(12,20,34,.34);
+      border: 1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 50px rgba(0,0,0,.28);
+    }
+    .load-screen #loading-title { color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.45); }
+    .load-screen #loading-sub { color: rgba(241,245,249,.86); }
     .brand-mark-sm { width: 32px; height: 32px; border-radius: 10px; }
 
     .bar-track { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
@@ -348,20 +372,21 @@
   </section>
 
   <!-- LOADING -->
-  <section id="screen-loading" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center"
-           style="background:radial-gradient(circle at 50% 30%,rgba(159,232,112,.12),transparent 50%),var(--bg);">
-    <div class="relative w-40 h-40 mb-8">
-      <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-        <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/>
-        <circle id="loading-ring" cx="60" cy="60" r="52" fill="none" stroke="#9FE870" stroke-width="8"
-                stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="326.72"/>
-      </svg>
-      <div class="absolute inset-0 flex flex-col items-center justify-center">
-        <span class="text-sm font-extrabold tracking-[0.28em] text-[var(--lime)]">VELA</span>
+  <section id="screen-loading" class="hidden load-screen flex-1 flex flex-col items-center justify-center p-8 text-center">
+    <div class="load-panel">
+      <div class="relative w-40 h-40 mb-6 mx-auto">
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/>
+          <circle id="loading-ring" cx="60" cy="60" r="52" fill="none" stroke="#9FE870" stroke-width="8"
+                  stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="326.72"/>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span class="text-sm font-extrabold tracking-[0.28em] text-[var(--lime)]">VELA</span>
+        </div>
       </div>
+      <h2 id="loading-title" class="font-display text-xl font-bold mb-2">连接全球汇率节点…</h2>
+      <p id="loading-sub" class="text-xs">同步中间市场汇率与合规通道</p>
     </div>
-    <h2 id="loading-title" class="font-display text-xl font-bold mb-2">连接全球汇率节点…</h2>
-    <p id="loading-sub" class="text-xs text-slate-400">同步中间市场汇率与合规通道</p>
   </section>
 
   <!-- CHECK FAIL -->
